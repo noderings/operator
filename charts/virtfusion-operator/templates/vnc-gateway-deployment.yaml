@@ -59,6 +59,8 @@ spec:
           securityContext:
             {{- include "virtfusion-operator.containerSecurityContext" (dict "context" . "overrides" .Values.vncGateway.containerSecurityContext) | nindent 12 }}
           env:
+            - name: NODERINGS_DRIVER
+              value: "virtfusion"
             - name: VNC_SERVER_PORT
               value: {{ .Values.vncGateway.port | quote }}
             - name: VNC_LOG_LEVEL

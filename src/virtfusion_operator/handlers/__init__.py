@@ -14,6 +14,7 @@ from . import node  # noqa: F401
 from . import vm  # noqa: F401
 from . import vnc  # noqa: F401
 from noderings_hooks import watcher as _hook_watcher  # noqa: F401
+from noderings_metrics import COMPONENT_OPERATOR, DRIVER_VIRTFUSION, start_metrics_server
 
 
 @kopf.on.startup()
@@ -36,6 +37,8 @@ def configure(settings: kopf.OperatorSettings, **_: Any) -> None:
     settings.persistence.diffbase_storage = kopf.AnnotationsDiffBaseStorage(
         prefix="virtfusion-operator.kopf.dev", key="last-handled-configuration"
     )
+
+    start_metrics_server(component=COMPONENT_OPERATOR, driver=DRIVER_VIRTFUSION)
 
     logger = logging.getLogger(__name__)
     logger.info("VirtFusion Operator starting - Version: %s", __version__)

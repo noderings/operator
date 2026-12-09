@@ -20,6 +20,10 @@ spec:
       port: {{ .Values.consoleGateway.port }}
       targetPort: console
       protocol: TCP
+    - name: metrics
+      port: {{ .Values.consoleGateway.metricsPort | default 9231 }}
+      targetPort: metrics
+      protocol: TCP
 {{- else if and .Values.operator.enabled .Values.operator.consoleBridge (not .Values.consoleGateway.enabled) }}
 apiVersion: v1
 kind: Service

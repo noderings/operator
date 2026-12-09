@@ -146,6 +146,9 @@ operator:
   mountServiceAccountToken: true
   podSecurityContext: {}
   containerSecurityContext: {}
+  # Prometheus /metrics for Alloy scrape (noderings_component_up).
+  metrics:
+    port: 9090
 
 nodeSelector: {}
 affinity: {}
@@ -346,10 +349,14 @@ alloy:
       - ports:
           - port: 9221
             protocol: TCP
-      # Lab metrics endpoints. Production remote write uses 443.
+      # Operator /metrics and vnc-gateway /metrics.
       - ports:
+          - port: 9090
+            protocol: TCP
           - port: 8080
             protocol: TCP
+      # Lab metrics endpoints. Production remote write uses 443.
+      - ports:
           - port: 8082
             protocol: TCP
       - ports:

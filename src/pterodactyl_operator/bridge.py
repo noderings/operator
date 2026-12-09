@@ -21,6 +21,14 @@ import time
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from noderings_metrics import (
+    COMPONENT_CONSOLE,
+    CONSOLE_METRICS_ADDR,
+    DRIVER_PTERODACTYL,
+    METRICS_ADDR_ENV,
+    start_metrics_server,
+)
+
 from .client import PanelClient, PanelError, is_noderings_server
 from .console import (
     _send_frame,
@@ -240,6 +248,12 @@ def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(name)s %(message)s")
     _require_single_replica()
     os.environ.setdefault(CONSOLE_BRIDGE_ADDR_ENV, CONSOLE_BRIDGE_ADDR_LISTEN_ALL)
+    # Metrics stay on a separate port from the hand-rolled console bridge (:9230).
+    start_metrics_server(
+        component=COMPONENT_CONSOLE,
+        driver=DRIVER_PTERODACTYL,
+        addr=os.environ.get(METRICS_ADDR_ENV, CONSOLE_METRICS_ADDR),
+    )
     start_bridge()
     if not _started:
         raise SystemExit("console bridge failed to bind")
