@@ -12,7 +12,15 @@ from prometheus_client import Gauge, start_http_server
 _LOG = logging.getLogger(__name__)
 
 DEFAULT_METRICS_ADDR: Final = "0.0.0.0:9090"
+CONSOLE_METRICS_ADDR: Final = "0.0.0.0:9231"
 METRICS_ADDR_ENV: Final = "NODERINGS_METRICS_ADDR"
+
+COMPONENT_OPERATOR: Final = "operator"
+COMPONENT_CONSOLE: Final = "console"
+DRIVER_PROXMOX: Final = "proxmox"
+DRIVER_VIRTFUSION: Final = "virtfusion"
+DRIVER_SOLUSVM: Final = "solusvm"
+DRIVER_PTERODACTYL: Final = "pterodactyl"
 
 _COMPONENT_UP = Gauge(
     "noderings_component_up",
@@ -48,6 +56,8 @@ def start_metrics_server(*, component: str, driver: str, addr: str | None = None
     Safe to call more than once; only the first call binds the port.
     """
     global _started
+    component = component.strip()
+    driver = driver.strip()
     if not component or not driver:
         raise ValueError("component and driver are required")
 

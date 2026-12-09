@@ -21,6 +21,14 @@ import time
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from noderings_metrics import (
+    COMPONENT_CONSOLE,
+    CONSOLE_METRICS_ADDR,
+    DRIVER_PTERODACTYL,
+    METRICS_ADDR_ENV,
+    start_metrics_server,
+)
+
 from .client import PanelClient, PanelError, is_noderings_server
 from .console import (
     _send_frame,
@@ -41,8 +49,6 @@ from .constants import (
     CONSOLE_TRANSFER_OPS,
     CONSOLE_TRANSFER_TTL_SECONDS,
 )
-from noderings_metrics import start_metrics_server
-
 from .panel import panel_client as _client
 from .limits import MAX_FILE_BYTES, within_file_limit
 from . import files
@@ -244,9 +250,9 @@ def main() -> None:
     os.environ.setdefault(CONSOLE_BRIDGE_ADDR_ENV, CONSOLE_BRIDGE_ADDR_LISTEN_ALL)
     # Metrics stay on a separate port from the hand-rolled console bridge (:9230).
     start_metrics_server(
-        component="console",
-        driver="pterodactyl",
-        addr=os.environ.get("NODERINGS_METRICS_ADDR", "0.0.0.0:9231"),
+        component=COMPONENT_CONSOLE,
+        driver=DRIVER_PTERODACTYL,
+        addr=os.environ.get(METRICS_ADDR_ENV, CONSOLE_METRICS_ADDR),
     )
     start_bridge()
     if not _started:
