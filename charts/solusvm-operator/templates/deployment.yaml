@@ -42,9 +42,15 @@ spec:
             - |
               ulimit -n {{ .Values.securityContext.nofile | default 65536 }} 2>/dev/null || true
               exec kopf run -A -m solusvm_operator.handlers
+          ports:
+            - name: metrics
+              containerPort: {{ .Values.operator.metrics.port | default 9090 }}
+              protocol: TCP
           securityContext:
             {{- include "solusvm-operator.containerSecurityContext" (dict "context" . "overrides" .Values.operator.containerSecurityContext) | nindent 12 }}
           env:
+            - name: NODERINGS_METRICS_ADDR
+              value: "0.0.0.0:{{ .Values.operator.metrics.port | default 9090 }}"
             {{- $firstInstance := index .Values.solusvm.instances 0 }}
             {{- $firstSecret := include "solusvm-operator.credentialsSecretName" (dict "root" . "instance" $firstInstance) }}
             - name: SOLUSVM_URL

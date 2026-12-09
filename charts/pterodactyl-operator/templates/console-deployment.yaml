@@ -30,9 +30,14 @@ spec:
             - name: console
               containerPort: {{ .Values.consoleGateway.port }}
               protocol: TCP
+            - name: metrics
+              containerPort: {{ .Values.consoleGateway.metricsPort | default 9231 }}
+              protocol: TCP
           env:
             - name: PTERODACTYL_CONSOLE_BRIDGE_ADDR
               value: "0.0.0.0:{{ .Values.consoleGateway.port }}"
+            - name: NODERINGS_METRICS_ADDR
+              value: "0.0.0.0:{{ .Values.consoleGateway.metricsPort | default 9231 }}"
             - name: PTERODACTYL_CONSOLE_GATEWAY_REPLICAS
               value: "1"
             - name: PTERODACTYL_PANEL_URL

@@ -1,0 +1,18 @@
+{{- if .Values.operator.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "proxmox-operator.fullname" . }}-metrics
+  labels:
+    {{- include "proxmox-operator.operator.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "proxmox-operator.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: operator
+  ports:
+    - name: metrics
+      port: {{ .Values.operator.metrics.port | default 9090 }}
+      targetPort: metrics
+      protocol: TCP
+{{- end }}

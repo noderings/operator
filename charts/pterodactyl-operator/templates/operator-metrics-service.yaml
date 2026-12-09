@@ -1,0 +1,21 @@
+{{- if .Values.operator.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "pterodactyl-operator.fullname" . }}-metrics
+  labels:
+    {{- include "pterodactyl-operator.labels" . | nindent 4 }}
+    app.kubernetes.io/component: operator
+  annotations:
+    liqo.io/skip-reflection: "true"
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "pterodactyl-operator.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: operator
+  ports:
+    - name: metrics
+      port: {{ .Values.operator.metrics.port | default 9090 }}
+      targetPort: metrics
+      protocol: TCP
+{{- end }}

@@ -33,6 +33,7 @@ from . import vnc_reconcile  # noqa: F401
 from . import node_handler  # noqa: F401
 from noderings_hooks import watcher as _hook_watcher  # noqa: F401
 from noderings_hooks.runner import dispatch_hook
+from noderings_metrics import start_metrics_server
 
 
 def _addresses_from_proxmox_spec(spec: ProxmoxVMSpec) -> dict[str, Any]:
@@ -78,6 +79,8 @@ def configure(settings: kopf.OperatorSettings, **_: Any) -> None:
     settings.persistence.diffbase_storage = kopf.AnnotationsDiffBaseStorage(
         prefix="proxmox-operator.kopf.dev", key="last-handled-configuration"
     )
+
+    start_metrics_server(component="operator", driver="proxmox")
 
     # Print version at startup
     logger = logging.getLogger(__name__)

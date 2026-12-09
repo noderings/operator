@@ -15,6 +15,19 @@ spec:
   policyTypes:
     - Ingress
     - Egress
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: alloy
+      ports:
+        - port: {{ .Values.operator.metrics.port | default 9090 }}
+          protocol: TCP
+    - from:
+        - podSelector: {}
+      ports:
+        - port: {{ .Values.operator.metrics.port | default 9090 }}
+          protocol: TCP
   egress:
     - ports:
         - port: 443

@@ -54,4 +54,64 @@ data:
         replacement  = "{{ $target }}"
       }
     }
+
+    // Component health: operator /metrics.
+    prometheus.scrape "noderings_operator" {
+      targets = [{
+        __address__ = "{{ include "pterodactyl-operator.fullname" . }}-metrics:{{ .Values.operator.metrics.port | default 9090 }}",
+      }]
+      forward_to = [prometheus.relabel.noderings_operator.receiver]
+      scrape_interval = "{{ .Values.alloy.scrape.interval }}"
+      scrape_timeout = "{{ .Values.alloy.scrape.timeout }}"
+      metrics_path = "/metrics"
+    }
+
+    prometheus.relabel "noderings_operator" {
+      forward_to = [prometheus.remote_write.mimir.receiver]
+      rule {
+        action        = "keep"
+        source_labels = ["__name__"]
+        regex         = "up|noderings_component_up"
+      }
+    }
+
+    {{- if .Values.consoleGateway.enabled }}
+    // Component health: console bridge metrics port (Liqo-offloaded Service on agent).
+    prometheus.scrape "noderings_console" {
+      targets = [{
+        __address__ = "pterodactyl-console.{{ .Values.consoleGateway.namespace }}.svc:{{ .Values.consoleGateway.metricsPort | default 9231 }}",
+      }]
+      forward_to = [prometheus.relabel.noderings_console.receiver]
+      scrape_interval = "{{ .Values.alloy.scrape.interval }}"
+      scrape_timeout = "{{ .Values.alloy.scrape.timeout }}"
+      metrics_path = "/metrics"
+    }
+
+    prometheus.relabel "noderings_console" {
+      forward_to = [prometheus.remote_write.mimir.receiver]
+      rule {
+        action        = "keep"
+        source_labels = ["__name__"]
+        regex         = "up|noderings_component_up"
+      }
+    }
+    {{- end }}
+
+    prometheus.exporter.self "noderings" {}
+
+    prometheus.scrape "noderings_alloy" {
+      targets    = prometheus.exporter.self.noderings.targets
+      forward_to = [prometheus.relabel.noderings_alloy.receiver]
+      scrape_interval = "{{ .Values.alloy.scrape.interval }}"
+      scrape_timeout = "{{ .Values.alloy.scrape.timeout }}"
+    }
+
+    prometheus.relabel "noderings_alloy" {
+      forward_to = [prometheus.remote_write.mimir.receiver]
+      rule {
+        action        = "keep"
+        source_labels = ["__name__"]
+        regex         = "up|alloy_build_info|prometheus_remote_storage_samples_failed_total|prometheus_remote_storage_samples_dropped_total|prometheus_remote_storage_samples_pending"
+      }
+    }
 {{- end }}

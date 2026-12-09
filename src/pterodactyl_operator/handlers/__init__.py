@@ -10,6 +10,8 @@ import kopf
 
 from .. import __version__
 
+from noderings_metrics import start_metrics_server
+
 from ..bridge import start_bridge
 from ..constants import CONSOLE_BRIDGE_ADDR_ENV
 from . import action  # noqa: F401
@@ -27,6 +29,7 @@ def configure(settings: kopf.OperatorSettings, **_: Any) -> None:
     settings.persistence.progress_storage = kopf.StatusProgressStorage()
     settings.persistence.diffbase_storage = kopf.StatusDiffBaseStorage()
     logger = logging.getLogger(__name__)
+    start_metrics_server(component="operator", driver="pterodactyl")
     # Production runs the bridge in pterodactyl-console (offloaded like
     # vnc-gateway). Only start it here when the address is set (lab / fallback).
     if os.environ.get(CONSOLE_BRIDGE_ADDR_ENV, "").strip():

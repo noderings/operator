@@ -5,6 +5,9 @@ operator:
   automountServiceAccountToken: true
   # When consoleGateway.enabled, the bridge runs in pterodactyl-console instead.
   consoleBridge: false
+  # Prometheus /metrics for Alloy scrape (noderings_component_up).
+  metrics:
+    port: 9090
 image:
   registry: harbor.noderings.com
   repository: nrings/pterodactyl-operator
@@ -39,6 +42,8 @@ consoleGateway:
   # Must remain 1: HMAC grant anti-replay is process-local in the bridge.
   replicas: 1
   port: 9230
+  # Separate from the hand-rolled console bridge socket (:9230).
+  metricsPort: 9231
   service:
     enabled: true
     annotations: {}
@@ -75,6 +80,12 @@ alloy:
     egress:
       - ports:
           - port: 9222
+            protocol: TCP
+      # Operator /metrics and console bridge metrics port.
+      - ports:
+          - port: 9090
+            protocol: TCP
+          - port: 9231
             protocol: TCP
       - ports:
           - port: 443

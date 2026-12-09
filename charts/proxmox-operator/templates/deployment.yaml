@@ -42,9 +42,15 @@ spec:
             - |
               ulimit -n {{ .Values.securityContext.nofile | default 65536 }} 2>/dev/null || true
               exec kopf run -A -m proxmox_operator.handlers
+          ports:
+            - name: metrics
+              containerPort: {{ .Values.operator.metrics.port | default 9090 }}
+              protocol: TCP
           securityContext:
             {{- include "proxmox-operator.containerSecurityContext" (dict "context" . "overrides" .Values.operator.containerSecurityContext) | nindent 12 }}
           env:
+            - name: NODERINGS_METRICS_ADDR
+              value: "0.0.0.0:{{ .Values.operator.metrics.port | default 9090 }}"
             - name: PROXMOX_VERIFY_SSL
               value: {{ .Values.proxmox.verifySSL | quote }}
             - name: PROXMOX_TIMEOUT_SECONDS

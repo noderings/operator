@@ -23,13 +23,18 @@ spec:
           image: "{{ .Values.image.registry }}/{{ .Values.image.repository }}:{{ .Values.image.tag }}"
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           command: ["kopf", "run", "-A", "-m", "pterodactyl_operator.handlers"]
-          {{- if and (not .Values.consoleGateway.enabled) .Values.operator.consoleBridge }}
           ports:
+            - name: metrics
+              containerPort: {{ .Values.operator.metrics.port | default 9090 }}
+              protocol: TCP
+            {{- if and (not .Values.consoleGateway.enabled) .Values.operator.consoleBridge }}
             - name: console
               containerPort: 9230
               protocol: TCP
-          {{- end }}
+            {{- end }}
           env:
+            - name: NODERINGS_METRICS_ADDR
+              value: "0.0.0.0:{{ .Values.operator.metrics.port | default 9090 }}"
             {{- if and (not .Values.consoleGateway.enabled) .Values.operator.consoleBridge }}
             - name: PTERODACTYL_CONSOLE_BRIDGE_ADDR
               value: "0.0.0.0:9230"
