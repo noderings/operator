@@ -172,7 +172,7 @@ prometheusExporter:
         - ALL
   image:
     repository: harbor.noderings.com/nrings/prometheus-pve-exporter
-    tag: dev
+    tag: main-8b608c7
     pullPolicy: IfNotPresent
 
   # Resource limits and requests

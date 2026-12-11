@@ -143,7 +143,7 @@ prometheusExporter:
         - ALL
   image:
     repository: harbor.noderings.com/nrings/prometheus-solusvm-exporter
-    tag: dev
+    tag: main-41fbd0c
     pullPolicy: IfNotPresent
 
   resources:
