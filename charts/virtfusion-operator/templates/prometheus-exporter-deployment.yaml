@@ -48,6 +48,20 @@ spec:
                 secretKeyRef:
                   name: {{ $credSecret }}
                   key: VIRTFUSION_TOKEN
+            # Client user + User API token for the credential checks
+            # (vf_credential_check). Optional: older Secrets may not have them.
+            - name: VIRTFUSION_USER_API_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $credSecret }}
+                  key: VIRTFUSION_USER_API_TOKEN
+                  optional: true
+            - name: VIRTFUSION_USER_ID
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $credSecret }}
+                  key: VIRTFUSION_USER_ID
+                  optional: true
           command:
             - /app/prometheus-virtfusion-exporter
           args:

@@ -204,6 +204,10 @@ prometheusExporter:
     config: true
     replication: true
     subscription: true
+    # API token checks for preflight: token accepted, and holds the privileges
+    # NodeRings needs (pve_credential_check, pve_credential_missing_privilege).
+    # Needs prometheus-pve-exporter with --collector.credentials.
+    credentials: true
 
   # ServiceMonitor for Prometheus Operator
   serviceMonitor:
