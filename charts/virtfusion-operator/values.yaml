@@ -144,7 +144,7 @@ prometheusExporter:
         - ALL
   image:
     repository: harbor.noderings.com/nrings/prometheus-virtfusion-exporter
-    tag: dev
+    tag: main-609e169
     pullPolicy: IfNotPresent
 
   resources:
