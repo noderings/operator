@@ -99,6 +99,9 @@ spec:
             {{- else }}
             - --no-collector.subscription
             {{- end }}
+            {{- if .Values.prometheusExporter.collectors.credentials }}
+            - --collector.credentials
+            {{- end }}
           resources:
 {{ toYaml .Values.prometheusExporter.resources | indent 12 }}
           volumeMounts:
