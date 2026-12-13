@@ -1,8 +1,11 @@
-## Proxmox VM Operator
+# NodeRings Proxmox operator
 
-A Kubernetes operator for managing Proxmox VMs through Custom Resources. Supports managing VMs across multiple Proxmox instances with separate credentials for each.
+[![Release](https://img.shields.io/github/v/release/noderings/operator?sort=semver)](https://github.com/noderings/operator/releases)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](https://github.com/noderings/operator/blob/main/LICENSE)
 
-### Features
+A Kubernetes operator for managing Proxmox VMs through Custom Resources. Providers on [NodeRings](https://noderings.com), a marketplace for VPS providers, run it in their own cluster next to Proxmox, so the hypervisor token stays with the provider. It manages VMs across multiple Proxmox instances with separate credentials for each.
+
+## Features
 
 - ✅ **Multi-Instance Support**: Manage VMs across multiple Proxmox clusters/instances
 - ✅ **Automatic Credential Selection**: Credentials are automatically selected based on the Proxmox endpoint resolved from the VM's `spec.proxmoxNodeRef` (which points at a ProxmoxNode CR holding `spec.proxmoxUrl`)
@@ -12,21 +15,7 @@ A Kubernetes operator for managing Proxmox VMs through Custom Resources. Support
 - ✅ **VMID Management**: Automatic VMID allocation with optional seed-based numbering
 - ✅ **Declarative API**: Manage VMs using Kubernetes Custom Resources
 
-### Local development
-
-Point the operator at a cluster and a Proxmox API token, then run it on the host:
-
-```bash
-export KUBECONFIG="$HOME/.kube/config"
-# PROXMOX_URL, PROXMOX_USERNAME, PROXMOX_TOKEN_ID, PROXMOX_TOKEN_SECRET
-make run
-```
-
-### Quick Start
-
-See [MULTI_INSTANCE.md](./docs/MULTI_INSTANCE.md) for detailed configuration of multiple Proxmox instances.
-
-### Install from release
+## Install
 
 Container images and Helm charts are published to GitHub Container Registry on `main` and version tags (`v*`).
 
@@ -43,7 +32,17 @@ helm install proxmox-operator oci://ghcr.io/noderings/proxmox-operator \
 
 Override Proxmox credentials and endpoints in `values.yaml` or via `--set` (see [docs/MULTI_INSTANCE.md](./docs/MULTI_INSTANCE.md)).
 
-### Helm charts
+## Quick example
+
+Create a `ProxmoxNode` that holds the Proxmox endpoint, then a `ProxmoxVM` that points at it with `proxmoxNodeRef`. [samples/proxmoxvm.yaml](samples/proxmoxvm.yaml) has a ProxmoxVM and, in its header comment, the matching ProxmoxNode:
+
+```bash
+kubectl apply -f samples/proxmoxvm.yaml
+```
+
+See [MULTI_INSTANCE.md](./docs/MULTI_INSTANCE.md) for detailed configuration of multiple Proxmox instances.
+
+## Helm charts
 
 Two charts live under `charts/`:
 
@@ -90,7 +89,7 @@ git push origin v0.1.0
 
 This triggers the Release workflow (GitHub release + Helm chart push) and publishes a versioned container image.
 
-### Layout
+## Layout
 ```
 src/proxmox_operator/
   handlers.py       # Kopf handlers for create/update/delete
@@ -107,7 +106,17 @@ docs/MULTI_INSTANCE.md        # Multi-instance configuration guide
 docs/hooks.md                 # Lifecycle hook Job sandbox and NetworkPolicy
 ```
 
-### Development with Poetry and a local virtualenv
+## Local development
+
+Point the operator at a cluster and a Proxmox API token, then run it on the host:
+
+```bash
+export KUBECONFIG="$HOME/.kube/config"
+# PROXMOX_URL, PROXMOX_USERNAME, PROXMOX_TOKEN_ID, PROXMOX_TOKEN_SECRET
+make run
+```
+
+## Development with Poetry and a local virtualenv
 ```bash
 # Create a local in-project venv and install deps
 poetry config virtualenvs.in-project true
@@ -130,7 +139,7 @@ make pre-commit-install
 make pre-commit-run
 ```
 
-### Build & deploy
+## Build & deploy
 ```bash
 make docker-build TAG=v0.1.0
 make docker-push TAG=v0.1.0
@@ -140,10 +149,16 @@ make helm-install NAMESPACE=proxmox-operator TAG=v0.1.0
 # make docker-build IMAGE_REGISTRY=harbor.example.com IMAGE_REPOSITORY=myorg/proxmox-operator TAG=v0.1.0
 ```
 
-### Contributing
+## Contributing
 
 See [CONTRIBUTING.md](./CONTRIBUTING.md). Security issues: [SECURITY.md](./SECURITY.md).
 
-### License
+## Links
+
+- Website: [noderings.com](https://noderings.com)
+- Docs: [docs.noderings.com](https://docs.noderings.com)
+- For providers: [noderings.com/for-providers](https://noderings.com/for-providers)
+
+## License
 
 Apache License 2.0 — see [LICENSE](./LICENSE).
