@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import threading
 import time
 from typing import Any
@@ -427,11 +428,9 @@ def _wait_until_offline(client: PanelClient, identifier: str) -> None:
 
 def _stop_for_wipe(client: PanelClient, identifier: str) -> None:
     """Stop, and kill if the process is still running. Wings recreates files under a live process."""
-    try:
+    # Already offline, or the panel rejected a stop. Kill covers a live process.
+    with contextlib.suppress(PanelError):
         power(client, identifier, "stop")
-    except PanelError:
-        # Already offline, or the panel rejected a stop. Kill covers a live process.
-        pass
     if _power_state(client, identifier) in {"offline", "stopped"}:
         return
     try:

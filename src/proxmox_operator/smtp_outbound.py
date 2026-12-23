@@ -6,6 +6,7 @@ They are identified by a stable comment prefix so ruleset reconcile can preserve
 
 from __future__ import annotations
 
+import contextlib
 from typing import Any
 
 import kopf
@@ -84,11 +85,9 @@ def _existing_smtp_ports(rules: list[dict[str, Any]]) -> set[int]:
             continue
         comment = str(r.get("comment") or "")
         suffix = comment[len(SMTP_OUTBOUND_COMMENT_PREFIX) :]
-        try:
+        # Legacy/malformed comment — treat as present but don't map to a port.
+        with contextlib.suppress(ValueError):
             found.add(int(suffix))
-        except ValueError:
-            # Legacy/malformed comment — treat as present but don't map to a port.
-            pass
     return found
 
 

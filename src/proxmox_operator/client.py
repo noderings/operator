@@ -657,10 +657,7 @@ class ProxmoxClient:
         except Exception as exc:
             logger.debug("Failed to list storage %s on node %s: %s", storage, node, exc)
             return False
-        for item in content:
-            if item.get("volid") == volid:
-                return True
-        return False
+        return any(item.get("volid") == volid for item in content)
 
     def _wait_for_iso_volume(
         self,
@@ -1019,7 +1016,7 @@ class ProxmoxClient:
             vm_config_proxmox = proxmox.nodes(node).qemu(vmid).config.get()
             network_interfaces = [
                 key
-                for key in vm_config_proxmox.keys()
+                for key in vm_config_proxmox
                 if key.startswith("net") and isinstance(vm_config_proxmox[key], str)
             ]
             if not network_interfaces:
@@ -1435,10 +1432,7 @@ class ProxmoxClient:
             proxmox = self._get_connection()
             logger.debug("Restoring snapshot %s for VM %s on node %s", snapname, vmid, node)
             task = proxmox.nodes(node).qemu(vmid).snapshot(snapname).rollback.post()
-            if isinstance(task, dict):
-                upid = task.get("UPID") or task.get("data")
-            else:
-                upid = task
+            upid = task.get("UPID") or task.get("data") if isinstance(task, dict) else task
             if upid:
                 logger.info("Snapshot restore started vmid=%s task=%s", vmid, upid)
                 return upid

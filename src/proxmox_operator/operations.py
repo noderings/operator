@@ -596,7 +596,7 @@ class CreateOperationHandler(OperationHandler):
                 secret_data = read_secret(namespace, secret_name, self.logger)
                 if secret_data:
                     # Get the first key's value (for backward compatibility with single-key secrets)
-                    first_key = list(secret_data.keys())[0]
+                    first_key = next(iter(secret_data.keys()))
                     user_data = secret_data[first_key]
                     self.logger.info(
                         "Read userData from Secret %s/%s (key: %s, length: %d chars), compiling",

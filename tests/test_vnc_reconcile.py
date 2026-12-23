@@ -111,13 +111,15 @@ def test_get_proxmox_client_non_404_is_temporary() -> None:
         503, "Service Unavailable"
     )
 
-    with patch.object(vnc_reconcile, "_get_k8s_client", return_value=(MagicMock(), custom_api)):
-        with pytest.raises(kopf.TemporaryError, match="failed to fetch ProxmoxVM"):
-            vnc_reconcile._get_proxmox_client_from_vm_ref(
-                {"name": "virtualmachine-1"},
-                "ns-1",
-                logger,
-            )
+    with (
+        patch.object(vnc_reconcile, "_get_k8s_client", return_value=(MagicMock(), custom_api)),
+        pytest.raises(kopf.TemporaryError, match="failed to fetch ProxmoxVM"),
+    ):
+        vnc_reconcile._get_proxmox_client_from_vm_ref(
+            {"name": "virtualmachine-1"},
+            "ns-1",
+            logger,
+        )
 
 
 def test_get_proxmox_client_404_is_permanent() -> None:
@@ -125,13 +127,15 @@ def test_get_proxmox_client_404_is_permanent() -> None:
     custom_api = MagicMock()
     custom_api.get_namespaced_custom_object.side_effect = _make_api_exception(404, "Not Found")
 
-    with patch.object(vnc_reconcile, "_get_k8s_client", return_value=(MagicMock(), custom_api)):
-        with pytest.raises(kopf.PermanentError, match="not found"):
-            vnc_reconcile._get_proxmox_client_from_vm_ref(
-                {"name": "virtualmachine-1"},
-                "ns-1",
-                logger,
-            )
+    with (
+        patch.object(vnc_reconcile, "_get_k8s_client", return_value=(MagicMock(), custom_api)),
+        pytest.raises(kopf.PermanentError, match="not found"),
+    ):
+        vnc_reconcile._get_proxmox_client_from_vm_ref(
+            {"name": "virtualmachine-1"},
+            "ns-1",
+            logger,
+        )
 
 
 def test_reconcile_rethrows_temporary_error_from_vm_lookup() -> None:

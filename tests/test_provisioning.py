@@ -75,9 +75,11 @@ class TestConfigureNet:
         mock_proxmox.nodes.return_value.qemu.return_value.config.post.side_effect = RuntimeError(
             "boom"
         )
-        with patch.object(client, "_get_connection", return_value=mock_proxmox):
-            with pytest.raises(ProxmoxError, match="net0"):
-                client.configure_net("pve01", 1200, net_name="net0", model="virtio", bridge="vmbr0")
+        with (
+            patch.object(client, "_get_connection", return_value=mock_proxmox),
+            pytest.raises(ProxmoxError, match="net0"),
+        ):
+            client.configure_net("pve01", 1200, net_name="net0", model="virtio", bridge="vmbr0")
 
 
 class TestConfigureCpu:
@@ -217,9 +219,11 @@ class TestResizeDisk:
         mock_proxmox.nodes.return_value.qemu.return_value.resize.put.return_value = (
             "UPID:pve01:0001:resize"
         )
-        with patch.object(client, "_get_connection", return_value=mock_proxmox):
-            with patch.object(client, "_wait_for_task") as wait:
-                client.resize_disk("pve01", 1200, "scsi0", "+32G")
+        with (
+            patch.object(client, "_get_connection", return_value=mock_proxmox),
+            patch.object(client, "_wait_for_task") as wait,
+        ):
+            client.resize_disk("pve01", 1200, "scsi0", "+32G")
         mock_proxmox.nodes.return_value.qemu.return_value.resize.put.assert_called_once_with(
             disk="scsi0", size="+32G"
         )
@@ -230,9 +234,11 @@ class TestResizeDisk:
         mock_proxmox.nodes.return_value.qemu.return_value.resize.put.return_value = {
             "data": "UPID:pve01:0002:resize"
         }
-        with patch.object(client, "_get_connection", return_value=mock_proxmox):
-            with patch.object(client, "_wait_for_task") as wait:
-                client.resize_disk("pve01", 1200, "scsi0", "+32G")
+        with (
+            patch.object(client, "_get_connection", return_value=mock_proxmox),
+            patch.object(client, "_wait_for_task") as wait,
+        ):
+            client.resize_disk("pve01", 1200, "scsi0", "+32G")
         wait.assert_called_once_with("pve01", "UPID:pve01:0002:resize")
 
     def test_resize_error_wrapped(self, client):
@@ -240,6 +246,8 @@ class TestResizeDisk:
         mock_proxmox.nodes.return_value.qemu.return_value.resize.put.side_effect = RuntimeError(
             "disk busy"
         )
-        with patch.object(client, "_get_connection", return_value=mock_proxmox):
-            with pytest.raises(ProxmoxError, match="scsi0"):
-                client.resize_disk("pve01", 1200, "scsi0", "+32G")
+        with (
+            patch.object(client, "_get_connection", return_value=mock_proxmox),
+            pytest.raises(ProxmoxError, match="scsi0"),
+        ):
+            client.resize_disk("pve01", 1200, "scsi0", "+32G")

@@ -114,7 +114,7 @@ def test_get_vm_name_raises_on_transport_error(
     proxmox.nodes.return_value.qemu.return_value = qemu_vm
     monkeypatch.setattr(client, "_get_connection", lambda: proxmox)
 
-    with pytest.raises(ProxmoxError, match="Failed to get VM .* name"):
+    with pytest.raises(ProxmoxError, match=r"Failed to get VM .* name"):
         client.get_vm_name("proxmox01", 11001)
 
 

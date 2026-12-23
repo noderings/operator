@@ -130,18 +130,20 @@ def test_wait_until_server_built_ignores_stale_qemu_os():
 
 def test_wait_until_server_built_times_out_while_rebuild_flag_set():
     client = _SeqClient([{"data": {"built": "2026-09-07T00:14:04+00:00", "rebuild": True}}])
-    with patch("virtfusion_operator.servers.time.sleep", return_value=None):
-        with patch("virtfusion_operator.servers.time.time", side_effect=[0, 1, 10]):
-            try:
-                wait_until_server_built(
-                    client,
-                    54,
-                    timeout=5,
-                    interval=0,
-                    previous_built="2026-01-01T00:00:00Z",
-                )
-            except VirtFusionHTTPError:
-                return
+    with (
+        patch("virtfusion_operator.servers.time.sleep", return_value=None),
+        patch("virtfusion_operator.servers.time.time", side_effect=[0, 1, 10]),
+    ):
+        try:
+            wait_until_server_built(
+                client,
+                54,
+                timeout=5,
+                interval=0,
+                previous_built="2026-01-01T00:00:00Z",
+            )
+        except VirtFusionHTTPError:
+            return
     raise AssertionError("expected timeout")
 
 

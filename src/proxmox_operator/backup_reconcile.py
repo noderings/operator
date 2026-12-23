@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import contextlib
 import logging
 import os
 import time
@@ -110,10 +111,8 @@ def _vm_info_from_cr(
         except ValueError:
             log_.warning("%s invalid status.vmId=%r on VM CR", PREFIX, vmid_str)
     if vmid is None and proxmox_url and node and vm_name:
-        try:
+        with contextlib.suppress(Exception):
             vmid = _get_client(proxmox_url).find_vm_by_name(node, vm_name)
-        except Exception:
-            pass
     return proxmox_url, node, vmid
 
 

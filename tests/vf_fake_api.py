@@ -721,10 +721,7 @@ class FakeVirtFusionServer:
     @property
     def url(self) -> str:
         host_raw, port = self._httpd.server_address[:2]
-        if isinstance(host_raw, bytes):
-            host = host_raw.decode()
-        else:
-            host = str(host_raw)
+        host = host_raw.decode() if isinstance(host_raw, bytes) else str(host_raw)
         if host in ("0.0.0.0", "::", ""):
             host = "127.0.0.1"
         return f"http://{host}:{port}"

@@ -43,26 +43,26 @@ class TestConfigureVmCloudinitIso:
         vm_config = SimpleNamespace(name=vm_name)
         mock_proxmox = MagicMock()
 
-        with patch.object(client, "_get_connection", return_value=mock_proxmox):
-            with patch.object(client, "_remove_cloudinit_drives"):
-                with patch.object(
-                    client, "_generate_cidata_iso", return_value=b"iso-bytes"
-                ) as generate_iso:
-                    with patch.object(
-                        client,
-                        "upload_iso_to_storage",
-                        return_value=f"local:iso/{expected_filename}",
-                    ) as upload_iso:
-                        with patch.object(client, "_attach_iso_cdrom") as attach_iso:
-                            client.configure_vm(
-                                node="pve01",
-                                vmid=1200,
-                                cores=2,
-                                memory=4096,
-                                description=None,
-                                user_data="#cloud-config\n",
-                                vm_config=vm_config,
-                            )
+        with (
+            patch.object(client, "_get_connection", return_value=mock_proxmox),
+            patch.object(client, "_remove_cloudinit_drives"),
+            patch.object(client, "_generate_cidata_iso", return_value=b"iso-bytes") as generate_iso,
+            patch.object(
+                client,
+                "upload_iso_to_storage",
+                return_value=f"local:iso/{expected_filename}",
+            ) as upload_iso,
+            patch.object(client, "_attach_iso_cdrom") as attach_iso,
+        ):
+            client.configure_vm(
+                node="pve01",
+                vmid=1200,
+                cores=2,
+                memory=4096,
+                description=None,
+                user_data="#cloud-config\n",
+                vm_config=vm_config,
+            )
 
         generate_iso.assert_called_once_with(
             user_data="#cloud-config\n",
@@ -91,18 +91,20 @@ class TestConfigureVmCloudinitIso:
     def test_configure_vm_requires_vm_config_name(self, client, vm_config):
         mock_proxmox = MagicMock()
 
-        with patch.object(client, "_get_connection", return_value=mock_proxmox):
-            with patch.object(client, "_remove_cloudinit_drives"):
-                with pytest.raises(ProxmoxError, match="vmConfig.name"):
-                    client.configure_vm(
-                        node="pve01",
-                        vmid=1200,
-                        cores=2,
-                        memory=4096,
-                        description=None,
-                        user_data="#cloud-config\n",
-                        vm_config=vm_config,
-                    )
+        with (
+            patch.object(client, "_get_connection", return_value=mock_proxmox),
+            patch.object(client, "_remove_cloudinit_drives"),
+            pytest.raises(ProxmoxError, match=r"vmConfig\.name"),
+        ):
+            client.configure_vm(
+                node="pve01",
+                vmid=1200,
+                cores=2,
+                memory=4096,
+                description=None,
+                user_data="#cloud-config\n",
+                vm_config=vm_config,
+            )
 
 
 class TestDeleteStorageContent:
@@ -121,9 +123,11 @@ class TestDeleteStorageContent:
             "permission denied"
         )
 
-        with patch.object(client, "_get_connection", return_value=mock_proxmox):
-            with pytest.raises(ProxmoxError, match="Failed to delete storage content"):
-                client.delete_storage_content("pve01", "local:iso/test.iso")
+        with (
+            patch.object(client, "_get_connection", return_value=mock_proxmox),
+            pytest.raises(ProxmoxError, match="Failed to delete storage content"),
+        ):
+            client.delete_storage_content("pve01", "local:iso/test.iso")
 
     def test_delete_storage_content_rejects_invalid_volid(self, client):
         with pytest.raises(ProxmoxError, match="Invalid storage volid format"):
@@ -135,15 +139,17 @@ class TestUploadIsoToStorage:
         mock_proxmox = MagicMock()
         mock_proxmox.nodes.return_value.storage.return_value.upload.post.return_value = "UPID:proxmox01-lab01-dev:000507CE:00C66C5D:6A42DAD9:imgcopy::kopfoperator@pve!kopf-operator-token:"
 
-        with patch.object(client, "_get_connection", return_value=mock_proxmox):
-            with patch.object(client, "_wait_for_task") as wait_for_task:
-                with patch.object(client, "_wait_for_iso_volume") as wait_for_volume:
-                    path = client.upload_iso_to_storage(
-                        node="proxmox02-lab01-dev",
-                        storage="local",
-                        filename="cloudinit-test.iso",
-                        iso_bytes=b"iso",
-                    )
+        with (
+            patch.object(client, "_get_connection", return_value=mock_proxmox),
+            patch.object(client, "_wait_for_task") as wait_for_task,
+            patch.object(client, "_wait_for_iso_volume") as wait_for_volume,
+        ):
+            path = client.upload_iso_to_storage(
+                node="proxmox02-lab01-dev",
+                storage="local",
+                filename="cloudinit-test.iso",
+                iso_bytes=b"iso",
+            )
 
         assert path == "local:iso/cloudinit-test.iso"
         wait_for_task.assert_not_called()
@@ -167,9 +173,11 @@ class TestCloudinitIsoCleanup:
             {"content": "iso", "volid": "local:iso/other.iso"},
         ]
 
-        with patch.object(client, "_get_connection", return_value=mock_proxmox):
-            with patch.object(client, "delete_storage_content") as delete_content:
-                deleted = client.delete_cloudinit_iso_for_vm("pve01", vm_name)
+        with (
+            patch.object(client, "_get_connection", return_value=mock_proxmox),
+            patch.object(client, "delete_storage_content") as delete_content,
+        ):
+            deleted = client.delete_cloudinit_iso_for_vm("pve01", vm_name)
 
         assert deleted == 1
         delete_content.assert_called_once_with("pve01", f"local:iso/{iso_name}")
@@ -181,9 +189,11 @@ class TestCloudinitIsoCleanup:
             {"storage": "backups-lvm", "content": ["backup"]},
         ]
 
-        with patch.object(client, "_get_connection", return_value=mock_proxmox):
-            with patch.object(client, "delete_storage_content") as delete_content:
-                deleted = client.delete_cloudinit_iso_for_vm("pve01", vm_name)
+        with (
+            patch.object(client, "_get_connection", return_value=mock_proxmox),
+            patch.object(client, "delete_storage_content") as delete_content,
+        ):
+            deleted = client.delete_cloudinit_iso_for_vm("pve01", vm_name)
 
         assert deleted == 0
         delete_content.assert_not_called()

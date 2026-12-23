@@ -163,7 +163,7 @@ def merge_ruleset_ids(current: list[int], smtp_id: int | None, block: bool) -> l
     """Keep non-SMTP ids; add or drop the SMTP ruleset. Replace-all API."""
     others = [i for i in current if smtp_id is None or i != smtp_id]
     if block and smtp_id is not None and smtp_id not in others:
-        return others + [smtp_id]
+        return [*others, smtp_id]
     return others
 
 

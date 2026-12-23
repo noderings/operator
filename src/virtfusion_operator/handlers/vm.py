@@ -118,9 +118,7 @@ def should_skip_generation_scoped_op(
         return False
     current_gen = meta.get("generation")
     observed_gen = status.get("observedGeneration")
-    if current_gen is None or observed_gen is None or observed_gen != current_gen:
-        return False
-    return True
+    return not (current_gen is None or observed_gen is None or observed_gen != current_gen)
 
 
 def _vm_uuid_from_meta(meta: dict[str, Any]) -> str:

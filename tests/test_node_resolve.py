@@ -69,7 +69,7 @@ class TestGetProxmoxNodeSpec:
         )
 
     def test_missing_node_ref_name_is_permanent(self, logger: logging.Logger) -> None:
-        with pytest.raises(kopf.PermanentError, match="proxmoxNodeRef.name is required"):
+        with pytest.raises(kopf.PermanentError, match=r"proxmoxNodeRef\.name is required"):
             node_handler.get_proxmox_node_spec(None, "default", logger)
         with pytest.raises(kopf.PermanentError):
             node_handler.get_proxmox_node_spec("", "default", logger)
@@ -124,7 +124,7 @@ class TestResolveProxmoxUrl:
         self, _patch_k8s_client: MagicMock, logger: logging.Logger
     ) -> None:
         _patch_k8s_client.get_namespaced_custom_object.return_value = _node_cr({"name": "pve-1"})
-        with pytest.raises(kopf.PermanentError, match="has no spec.proxmoxUrl"):
+        with pytest.raises(kopf.PermanentError, match=r"has no spec\.proxmoxUrl"):
             node_handler.resolve_proxmox_url("node-pve-1", "default", logger)
 
     def test_empty_url_is_permanent(
@@ -133,7 +133,7 @@ class TestResolveProxmoxUrl:
         _patch_k8s_client.get_namespaced_custom_object.return_value = _node_cr(
             {"name": "pve-1", "proxmoxUrl": "   "}
         )
-        with pytest.raises(kopf.PermanentError, match="has no spec.proxmoxUrl"):
+        with pytest.raises(kopf.PermanentError, match=r"has no spec\.proxmoxUrl"):
             node_handler.resolve_proxmox_url("node-pve-1", "default", logger)
 
     def test_non_string_url_is_permanent(
@@ -142,7 +142,7 @@ class TestResolveProxmoxUrl:
         _patch_k8s_client.get_namespaced_custom_object.return_value = _node_cr(
             {"name": "pve-1", "proxmoxUrl": 12345}
         )
-        with pytest.raises(kopf.PermanentError, match="has no spec.proxmoxUrl"):
+        with pytest.raises(kopf.PermanentError, match=r"has no spec\.proxmoxUrl"):
             node_handler.resolve_proxmox_url("node-pve-1", "default", logger)
 
     def test_propagates_permanent_from_get_spec(
@@ -164,5 +164,5 @@ class TestResolveProxmoxUrl:
             node_handler.resolve_proxmox_url("node-pve-1", "default", logger)
 
     def test_missing_ref_name_is_permanent(self, logger: logging.Logger) -> None:
-        with pytest.raises(kopf.PermanentError, match="proxmoxNodeRef.name is required"):
+        with pytest.raises(kopf.PermanentError, match=r"proxmoxNodeRef\.name is required"):
             node_handler.resolve_proxmox_url(None, "default", logger)

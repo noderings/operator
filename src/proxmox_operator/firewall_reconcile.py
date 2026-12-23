@@ -1217,7 +1217,7 @@ def _reconcile_firewall_rules_timer(spec: dict, meta: dict, logger: kopf.Logger)
                                 expected_rules_sorted
                             ):
                                 if idx < len(actual_rules):
-                                    actual_pos, actual_rule = actual_rules[idx]
+                                    _actual_pos, actual_rule = actual_rules[idx]
                                     # Compare properties except absolute position (SMTP may shift positions)
                                     expected_cmp = dict(expected_rule)
                                     actual_cmp = dict(actual_rule)

@@ -538,7 +538,7 @@ def read_configmap(namespace: str, name: str, logger: kopf.Logger) -> str | None
             return None
 
         # Get the first key's value (ConfigMaps typically have one key for cloudInit data)
-        first_key = list(configmap.data.keys())[0]
+        first_key = next(iter(configmap.data.keys()))
         data = configmap.data[first_key]
 
         logger.debug("Successfully read ConfigMap %s/%s (key: %s)", namespace, name, first_key)

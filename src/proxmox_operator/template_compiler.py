@@ -80,11 +80,7 @@ class TemplateCompiler:
         ]
 
         # Check if any definitive pattern appears in the content
-        for pattern in jinja_patterns:
-            if pattern in content:
-                return True
-
-        return False
+        return any(pattern in content for pattern in jinja_patterns)
 
     def compile(
         self, template_content: str, context: dict, template_name: str | None = None

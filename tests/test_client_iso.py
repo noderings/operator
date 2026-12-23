@@ -60,7 +60,7 @@ class TestGenerateCidataIso:
         # The ISO should contain at least meta-data
         files_found = []
         try:
-            for dirname, dirlist, filelist in iso.walk(iso_path="/"):
+            for _dirname, _dirlist, filelist in iso.walk(iso_path="/"):
                 files_found.extend(filelist)
         except Exception:
             pass
