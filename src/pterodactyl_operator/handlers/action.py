@@ -10,10 +10,10 @@ import kopf
 
 from .. import control, files
 from ..bridge import register_session, register_transfer
-from ..limits import within_file_limit
 from ..client import PanelError
 from ..constants import GROUP, VERSION
 from ..files import UnsafePath
+from ..limits import within_file_limit
 from ..panel import panel_client as _client
 
 PLURAL = "pterodactylactions"

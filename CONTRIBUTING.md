@@ -8,20 +8,20 @@ Thanks for your interest in the Proxmox Kubernetes operator.
 poetry config virtualenvs.in-project true
 poetry env use python3.12
 make poetry-install
-make pre-commit-install
+make hooks            # pre-push runs `make lint`
 ```
 
 ## Before opening a pull request
 
 ```bash
-make test
+make check            # Ruff, mypy, helm lint of all charts, tests
 make chart-security   # requires helm and kubescape in PATH
 ```
 
 ## Code style
 
 - Python 3.12, type hints where practical
-- Formatting and linting: Ruff (`pyproject.toml`)
+- Formatting and linting: Ruff, type checking: mypy (`pyproject.toml`); `make fmt` applies fixes
 - Logging prefixes for API and firewall operations: `[API CALL]`, `[FIREWALL CREATE]`, `[FIREWALL CLEANUP]`
 - Do not commit secrets, Proxmox tokens, or environment-specific registry credentials
 

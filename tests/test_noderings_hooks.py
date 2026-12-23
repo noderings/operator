@@ -422,40 +422,44 @@ class TestSafeRunHook:
         logger.warning.assert_called()
 
     def test_reraises_concurrency(self):
-        with patch(
-            "noderings_hooks.runner.run_hook_for_operation",
-            side_effect=HookConcurrencyError("cap"),
+        with (
+            patch(
+                "noderings_hooks.runner.run_hook_for_operation",
+                side_effect=HookConcurrencyError("cap"),
+            ),
+            pytest.raises(HookConcurrencyError),
         ):
-            with pytest.raises(HookConcurrencyError):
-                safe_run_hook(
-                    hooks={"created": "x"},
-                    op_type="created",
-                    meta={"name": "vm-1", "namespace": "ns", "generation": 1},
-                    status={},
-                    logger=MagicMock(),
-                    group="vm.proxmox.com",
-                    version="v1alpha1",
-                    plural="proxmoxvms",
-                    kind="ProxmoxVM",
-                )
+            safe_run_hook(
+                hooks={"created": "x"},
+                op_type="created",
+                meta={"name": "vm-1", "namespace": "ns", "generation": 1},
+                status={},
+                logger=MagicMock(),
+                group="vm.proxmox.com",
+                version="v1alpha1",
+                plural="proxmoxvms",
+                kind="ProxmoxVM",
+            )
 
     def test_dispatch_hook_retries_via_temporary_error(self):
-        with patch(
-            "noderings_hooks.runner.run_hook_for_operation",
-            side_effect=HookConcurrencyError("cap"),
+        with (
+            patch(
+                "noderings_hooks.runner.run_hook_for_operation",
+                side_effect=HookConcurrencyError("cap"),
+            ),
+            pytest.raises(kopf.TemporaryError, match="cap"),
         ):
-            with pytest.raises(kopf.TemporaryError, match="cap"):
-                dispatch_hook(
-                    hooks={"created": "x"},
-                    op_type="created",
-                    meta={"name": "vm-1", "namespace": "ns", "generation": 1},
-                    status={},
-                    logger=MagicMock(),
-                    group="vm.proxmox.com",
-                    version="v1alpha1",
-                    plural="proxmoxvms",
-                    kind="ProxmoxVM",
-                )
+            dispatch_hook(
+                hooks={"created": "x"},
+                op_type="created",
+                meta={"name": "vm-1", "namespace": "ns", "generation": 1},
+                status={},
+                logger=MagicMock(),
+                group="vm.proxmox.com",
+                version="v1alpha1",
+                plural="proxmoxvms",
+                kind="ProxmoxVM",
+            )
 
 
 class TestWatcher:

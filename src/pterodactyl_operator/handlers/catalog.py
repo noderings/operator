@@ -9,8 +9,8 @@ import kopf
 
 from ..client import PanelError
 from ..constants import GROUP, PHASE_ERROR, PHASE_READY, VERSION
-from ..panel import panel_client as _client
 from ..errors import is_permanent
+from ..panel import panel_client as _client
 from ..servers import list_eggs
 
 CATALOG_PLURAL = "pterodactylgamecatalogs"

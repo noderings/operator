@@ -6,7 +6,6 @@ like cloud-init data, hostname generation, SSH keys, passwords, etc.
 """
 
 import logging
-from typing import Optional
 
 from jinja2 import Environment, TemplateError, select_autoescape
 
@@ -17,7 +16,7 @@ class TemplateCompilationError(Exception):
     """Exception raised when template compilation fails."""
 
     def __init__(
-        self, message: str, template_name: Optional[str] = None, cause: Optional[Exception] = None
+        self, message: str, template_name: str | None = None, cause: Exception | None = None
     ):
         """Initialize TemplateCompilationError.
 
@@ -88,7 +87,7 @@ class TemplateCompiler:
         return False
 
     def compile(
-        self, template_content: str, context: dict, template_name: Optional[str] = None
+        self, template_content: str, context: dict, template_name: str | None = None
     ) -> str:
         """Compile a Jinja template with the given context.
 
@@ -120,23 +119,23 @@ class TemplateCompiler:
             return rendered
 
         except TemplateError as e:
-            error_msg = f"Template compilation failed: {str(e)}"
+            error_msg = f"Template compilation failed: {e!s}"
             if template_name:
-                error_msg = f"Template '{template_name}' compilation failed: {str(e)}"
+                error_msg = f"Template '{template_name}' compilation failed: {e!s}"
 
             logger.error(error_msg)
             raise TemplateCompilationError(error_msg, template_name=template_name, cause=e) from e
 
         except Exception as e:
-            error_msg = f"Unexpected error during template compilation: {str(e)}"
+            error_msg = f"Unexpected error during template compilation: {e!s}"
             if template_name:
-                error_msg = f"Unexpected error compiling template '{template_name}': {str(e)}"
+                error_msg = f"Unexpected error compiling template '{template_name}': {e!s}"
 
             logger.error(error_msg, exc_info=True)
             raise TemplateCompilationError(error_msg, template_name=template_name, cause=e) from e
 
     def compile_if_template(
-        self, content: str, context: dict, template_name: Optional[str] = None
+        self, content: str, context: dict, template_name: str | None = None
     ) -> str:
         """Compile content only if it appears to be a Jinja template.
 
@@ -161,7 +160,7 @@ class TemplateCompiler:
         return self.compile(content, context, template_name=template_name)
 
 
-def compile_if_template(content: str, context: dict, template_name: Optional[str] = None) -> str:
+def compile_if_template(content: str, context: dict, template_name: str | None = None) -> str:
     """Convenience function to compile content only if it's a template.
 
     Args:

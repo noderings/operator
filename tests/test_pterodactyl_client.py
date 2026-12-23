@@ -3,6 +3,7 @@
 from typing import Any, cast
 
 from noderings_hooks.runner import gameserver_hook_env
+from pterodactyl_operator.client import PanelClient, PanelError
 from pterodactyl_operator.control import (
     _database_attributes,
     docker_image_choices,
@@ -10,22 +11,21 @@ from pterodactyl_operator.control import (
     update_schedule,
     update_schedule_task,
 )
-from pterodactyl_operator.handlers.action import _schedule
-from pterodactyl_operator.reconcile import create_should_stop, power_signal
 from pterodactyl_operator.files import UnsafePath, reject_unsafe
+from pterodactyl_operator.handlers.action import _schedule
 from pterodactyl_operator.handlers.catalog import catalog_games, catalog_is_current, variable_defs
-from pterodactyl_operator.client import PanelClient, PanelError
+from pterodactyl_operator.reconcile import create_should_stop, power_signal
 from pterodactyl_operator.servers import (
     EggMatchError,
+    allocation_from_server,
     choose_egg,
-    list_eggs,
     choose_pinned_threads,
     cores_from_cpu_percent,
     create_placement_block,
     docker_image,
     environment_from_egg,
+    list_eggs,
     merged_environment,
-    allocation_from_server,
     newest_free_allocation,
     parse_thread_set,
 )

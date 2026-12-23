@@ -11,6 +11,8 @@ import kopf
 import kubernetes
 from kubernetes.client.rest import ApiException
 
+from noderings_hooks.runner import dispatch_hook
+
 from ..client import SolusVMClient, unwrap_data
 from ..config import load_credentials
 from ..constants import (
@@ -69,7 +71,6 @@ from ..sshkeys import ensure_ssh_keys
 from ..status import set_status
 from ..types import CONTROL_PLURAL, NODE_PLURAL, VM_KIND, VM_PLURAL, SolusVMVMSpec
 from ..users import ensure_user, generate_panel_password
-from noderings_hooks.runner import dispatch_hook
 
 logger = logging.getLogger(__name__)
 

@@ -24,18 +24,18 @@ from .constants import (
     VM_STATUS_RUNNING,
     VM_STATUS_STOPPED,
 )
-from .node_handler import resolve_proxmox_url
-from .operations import get_operation_handler
-from .status import set_status
-from .types import GROUP, PLURAL, ProxmoxVMSpec, VERSION
-from .utils import check_maintenance_mode
 from .firewall_reconcile import (
     _delete_ipset_entries,
 )
+from .node_handler import resolve_proxmox_url
+from .operations import get_operation_handler
 from .smtp_outbound import (
     delete_non_smtp_firewall_rules,
     reconcile_vm_smtp_outbound_block,
 )
+from .status import set_status
+from .types import GROUP, PLURAL, VERSION, ProxmoxVMSpec
+from .utils import check_maintenance_mode
 
 logger = logging.getLogger(__name__)
 
@@ -332,17 +332,9 @@ def _reconcile_vm_state(
                     vmid,
                     node,
                 )
-                # Update status to reflect that we've verified the state
-                if status.get("phase") != PHASE_READY:
-                    actual_status = client.get_vm_status(node, vmid)
-                    set_status(
-                        patch,
-                        phase=PHASE_READY,
-                        message=f"VM already exists (status: {actual_status})",
-                        observed_generation=current_gen,
-                    )
-                # Update observed generation if not already set
-                elif observed_gen != current_gen:
+                # Update status to reflect that we've verified the state, and the
+                # observed generation if not already set
+                if status.get("phase") != PHASE_READY or observed_gen != current_gen:
                     actual_status = client.get_vm_status(node, vmid)
                     set_status(
                         patch,
@@ -413,9 +405,9 @@ def _reconcile_vm_state(
 
             # Check if VM is already in desired state (idempotency)
             should_skip = False
-            if op_type == OP_STARTED and actual_status == VM_STATUS_RUNNING:
-                should_skip = True
-            elif op_type == OP_STOPPED and actual_status == VM_STATUS_STOPPED:
+            if (op_type == OP_STARTED and actual_status == VM_STATUS_RUNNING) or (
+                op_type == OP_STOPPED and actual_status == VM_STATUS_STOPPED
+            ):
                 should_skip = True
             elif op_type == OP_RESTARTED:
                 # Restart is an action, not a steady desired state.
@@ -490,7 +482,7 @@ def _reconcile_vm_state(
             _reconcile_vm_firewall_state(spec, meta, client, node, lookup_vmid, logger)
 
     except ProxmoxError as e:
-        error_msg = f"Reconciliation failed: {str(e)}"
+        error_msg = f"Reconciliation failed: {e!s}"
         vm_name = spec.vmConfig.name
         logger.error(
             "Failed to reconcile VM with name '%s' on node %s: %s",
@@ -505,7 +497,7 @@ def _reconcile_vm_state(
             observed_generation=current_gen,
         )
     except Exception as e:
-        error_msg = f"Unexpected error during reconciliation: {str(e)}"
+        error_msg = f"Unexpected error during reconciliation: {e!s}"
         vm_name = spec.vmConfig.name
         logger.exception(
             "Unexpected error reconciling VM with name '%s' on node %s",
@@ -560,7 +552,7 @@ def reconcile_all(
         set_status(
             patch,
             phase=PHASE_ERROR,
-            message=f"Reconciliation error: {str(e)}",
+            message=f"Reconciliation error: {e!s}",
             observed_generation=meta.get("generation"),
         )
 
@@ -604,6 +596,6 @@ def on_resume(
         set_status(
             patch,
             phase=PHASE_ERROR,
-            message=f"Resume reconciliation error: {str(e)}",
+            message=f"Resume reconciliation error: {e!s}",
             observed_generation=meta.get("generation"),
         )

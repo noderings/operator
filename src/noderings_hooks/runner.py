@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime, timezone
-from typing import Any, Mapping
+from datetime import UTC, datetime
+from typing import Any
 
 import kopf
 from kubernetes import client as k8s_client
@@ -524,7 +525,7 @@ def safe_run_hook(
         )
     except HookConcurrencyError:
         raise
-    except Exception as exc:  # noqa: BLE001 — never fail the VM op
+    except Exception as exc:
         logger.warning("lifecycle hook dispatch failed for %s: %s", op_type, exc)
 
 
@@ -621,7 +622,7 @@ def dispatch_gameserver_hook(
         )
     except HookConcurrencyError as exc:
         raise kopf.TemporaryError(str(exc), delay=HOOK_CONCURRENCY_RETRY_SECONDS) from exc
-    except Exception as exc:  # noqa: BLE001 — a hook must not fail the game server operation
+    except Exception as exc:
         logger.warning("gameserver hook dispatch failed for %s: %s", op_type, exc)
     _ = status
 
@@ -631,7 +632,7 @@ def last_hook_patch(op_type: str, state: str, job_name_value: str, message: str)
         "lastHook": {
             "operation": op_type,
             "state": state,
-            "ranAt": datetime.now(timezone.utc).isoformat(),
+            "ranAt": datetime.now(UTC).isoformat(),
             "message": message,
             "jobName": job_name_value,
         }

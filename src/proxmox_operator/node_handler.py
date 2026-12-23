@@ -23,7 +23,7 @@ from __future__ import annotations
 
 import logging
 from copy import deepcopy
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import StrEnum
 from typing import Any
 
@@ -224,7 +224,7 @@ def build_inventory_from_cpuinfo(cpuinfo: dict[str, Any]) -> dict[str, Any]:
     mhz_val = parse_mhz(cpuinfo.get("mhz"))
     mhz = float(mhz_val) if mhz_val is not None else 0.0
     brand = infer_brand(model) if model else CpuInventoryBrand.UNKNOWN
-    collected = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    collected = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     return {
         "phase": PHASE_READY,
         "brand": brand,

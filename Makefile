@@ -7,10 +7,19 @@ TAG ?= dev
 NAMESPACE ?= proxmox-operator
 PLATFORMS ?= linux/amd64,linux/arm64
 POETRY ?= $(shell command -v poetry 2>/dev/null || echo $(HOME)/.local/bin/poetry)
+# Lint tools come from the Poetry dev group (Ruff is pinned in pyproject.toml).
+RUFF ?= $(POETRY) run ruff
+MYPY ?= $(POETRY) run mypy
+CHARTS := $(sort $(wildcard charts/*/))
 
 .PHONY: help
 help:
 	@echo "Targets:"
+	@echo "  check                Full local gate: lint + tests (changes no files)"
+	@echo "  lint                 Ruff check, Ruff format check, mypy, helm lint of all charts"
+	@echo "  fmt                  Apply Ruff fixes and formatting"
+	@echo "  hooks                Use the tracked git hooks in .githooks (pre-push runs lint)"
+	@echo "  helm-lint-all        Lint every chart under charts/ (strict, offline)"
 	@echo "  docker-buildx-setup  Set up Docker buildx builder"
 	@echo "  docker-build         Build the operator image (multi-arch)"
 	@echo "  docker-build-local   Build and load a single-arch image for local use"
@@ -27,8 +36,8 @@ help:
 	@echo "  test                 Run pytest"
 	@echo "  run                  Run Proxmox operator via Poetry env"
 	@echo "  run-solusvm          Run SolusVM operator via Poetry env"
-	@echo "  pre-commit-install   Install pre-commit hooks"
-	@echo "  pre-commit-run       Run pre-commit on all files"
+	@echo "  pre-commit-install   Install pre-commit hooks (needs a local .pre-commit-config.yaml)"
+	@echo "  pre-commit-run       Run pre-commit on all files, or 'make check' without a local config"
 
 .PHONY: docker-buildx-setup
 docker-buildx-setup:
@@ -111,6 +120,11 @@ helm-lint-solusvm:
 	helm dependency build charts/solusvm-operator
 	helm lint --strict charts/solusvm-operator
 
+# Uses the vendored dependencies in charts/*/charts, so it needs no network and writes nothing.
+.PHONY: helm-lint-all
+helm-lint-all:
+	@for chart in $(CHARTS); do helm lint --strict --quiet $$chart || exit 1; done
+
 .PHONY: kubescape-scan
 kubescape-scan: helm-lint
 	helm template proxmox-operator charts/proxmox-operator --namespace $(NAMESPACE) > /tmp/proxmox-operator-rendered.yaml
@@ -143,10 +157,31 @@ run-solusvm:
 	@test -x "$(POETRY)" || { echo "poetry not found. Install: pipx install poetry && export PATH=\"\$$HOME/.local/bin:\$$PATH\""; exit 127; }
 	PYTHONPATH=src $(POETRY) run kopf run -A -m solusvm_operator.handlers --dev
 
+.PHONY: check
+check: lint test
+
+.PHONY: lint
+lint: helm-lint-all
+	$(RUFF) check .
+	$(RUFF) format --check .
+	$(MYPY) src
+
+.PHONY: fmt
+fmt:
+	$(RUFF) check --fix .
+	$(RUFF) format .
+
+.PHONY: hooks
+hooks:
+	git config core.hooksPath .githooks
+
+# .pre-commit-config.yaml is local-only (gitignored), so a fresh clone has none.
 .PHONY: pre-commit-install
 pre-commit-install:
+	@test -f .pre-commit-config.yaml || { echo "No local .pre-commit-config.yaml (it is not tracked). Use 'make hooks' instead."; exit 1; }
 	$(POETRY) run pre-commit install
 
 .PHONY: pre-commit-run
 pre-commit-run:
-	$(POETRY) run pre-commit run --all-files
+	@if [ -f .pre-commit-config.yaml ]; then $(POETRY) run pre-commit run --all-files; \
+	else echo "No local .pre-commit-config.yaml (it is not tracked); running 'make check'."; $(MAKE) check; fi

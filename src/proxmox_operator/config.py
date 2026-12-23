@@ -3,7 +3,6 @@
 import os
 import re
 from dataclasses import dataclass
-from typing import Dict, Optional
 from urllib.parse import urlparse
 
 from .constants import DEFAULT_PROXMOX_PORT
@@ -62,7 +61,7 @@ def _parse_proxmox_url(proxmox_url: str) -> str:
         return f"{host}:{DEFAULT_PROXMOX_PORT}"
 
 
-def _discover_proxmox_instances() -> Dict[str, ProxmoxInstanceCredentials]:
+def _discover_proxmox_instances() -> dict[str, ProxmoxInstanceCredentials]:
     """Discover all configured Proxmox instances from environment variables.
 
     Looks for environment variables in the format:
@@ -74,7 +73,7 @@ def _discover_proxmox_instances() -> Dict[str, ProxmoxInstanceCredentials]:
     Returns:
         Dictionary mapping normalized URLs to credentials
     """
-    instances: Dict[str, ProxmoxInstanceCredentials] = {}
+    instances: dict[str, ProxmoxInstanceCredentials] = {}
     pattern = re.compile(r"^PROXMOX_(.+)_URL$")
 
     # Find all Proxmox instance URL environment variables
@@ -143,7 +142,7 @@ def _normalize_url(url: str) -> str:
     return url
 
 
-def _find_credentials_for_url(proxmox_url: str) -> Optional[ProxmoxInstanceCredentials]:
+def _find_credentials_for_url(proxmox_url: str) -> ProxmoxInstanceCredentials | None:
     """Find credentials for a specific Proxmox URL.
 
     Args:

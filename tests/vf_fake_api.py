@@ -156,7 +156,7 @@ def seed_exporter_inventory(state: FakeVirtFusionState) -> None:
 
 def make_handler(state: FakeVirtFusionState):
     class Handler(BaseHTTPRequestHandler):
-        def log_message(self, fmt: str, *args: Any) -> None:  # noqa: A003
+        def log_message(self, fmt: str, *args: Any) -> None:
             return
 
         def _auth_ok(self) -> bool:
@@ -182,7 +182,7 @@ def make_handler(state: FakeVirtFusionState):
             if data:
                 self.wfile.write(data)
 
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             if not self._auth_ok():
                 self._send(401, {"message": "unauthorized"})
                 return
@@ -395,7 +395,7 @@ def make_handler(state: FakeVirtFusionState):
                 return
             self._send(404, {"message": f"unhandled GET {path}"})
 
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             if not self._auth_ok():
                 self._send(401, {"message": "unauthorized"})
                 return
@@ -666,7 +666,7 @@ def make_handler(state: FakeVirtFusionState):
                 return
             self._send(404, {"message": f"unhandled POST {path}"})
 
-        def do_DELETE(self) -> None:  # noqa: N802
+        def do_DELETE(self) -> None:
             if not self._auth_ok():
                 self._send(401, {"message": "unauthorized"})
                 return
@@ -698,7 +698,7 @@ def make_handler(state: FakeVirtFusionState):
                 return
             self._send(404, {"message": f"unhandled DELETE {path}"})
 
-        def do_PUT(self) -> None:  # noqa: N802
+        def do_PUT(self) -> None:
             if not self._auth_ok():
                 self._send(401, {"message": "unauthorized"})
                 return

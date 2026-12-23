@@ -867,7 +867,7 @@ def _reconcile_firewall_ipsets(
                     )
 
         # Step 4: Sync prefixes for existing IPSets
-        for ipset_name in expected_ipsets.keys():
+        for ipset_name in expected_ipsets:
             expected_prefixes = expected_ipsets[ipset_name]
             existing_prefixes = existing_ipsets.get(ipset_name, set())
 

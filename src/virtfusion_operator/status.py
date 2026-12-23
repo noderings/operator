@@ -1,6 +1,6 @@
 """Status management utilities for the VirtFusion operator."""
 
-from typing import Any, Optional
+from typing import Any
 
 import kopf
 
@@ -8,20 +8,20 @@ import kopf
 def set_status(
     patch: kopf.Patch,
     phase: str,
-    message: Optional[str] = None,
-    observed_generation: Optional[int] = None,
-    observed_requested_at: Optional[str] = None,
-    server_id: Optional[int] = None,
-    uuid: Optional[str] = None,
-    queue_id: Optional[int] = None,
-    hypervisor_id: Optional[int] = None,
-    ipv4: Optional[list[str]] = None,
-    ipv6: Optional[str] = None,
-    ipv4_gateway: Optional[str] = None,
-    ipv6_gateway: Optional[str] = None,
-    ipv4_prefix: Optional[str] = None,
-    ipv6_prefix: Optional[str] = None,
-    dns_servers: Optional[list[str]] = None,
+    message: str | None = None,
+    observed_generation: int | None = None,
+    observed_requested_at: str | None = None,
+    server_id: int | None = None,
+    uuid: str | None = None,
+    queue_id: int | None = None,
+    hypervisor_id: int | None = None,
+    ipv4: list[str] | None = None,
+    ipv6: str | None = None,
+    ipv4_gateway: str | None = None,
+    ipv6_gateway: str | None = None,
+    ipv4_prefix: str | None = None,
+    ipv6_prefix: str | None = None,
+    dns_servers: list[str] | None = None,
 ) -> None:
     """Update the status of a VirtFusionVM resource."""
     status: dict[str, Any] = {"phase": phase}

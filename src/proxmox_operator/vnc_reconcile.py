@@ -24,11 +24,11 @@ from .types import (
     GROUP,
     PLURAL,
     VERSION,
-    VNCRequestSpec,
-    VNCRequestStatus,
     VNC_REQUEST_GROUP,
     VNC_REQUEST_PLURAL,
     VNC_REQUEST_VERSION,
+    VNCRequestSpec,
+    VNCRequestStatus,
 )
 from .utils import _get_k8s_client, resolve_vmid_str_from_vm_cr
 

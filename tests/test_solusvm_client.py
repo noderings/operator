@@ -25,7 +25,7 @@ class _SVMState:
 
 def _handler(state: _SVMState):
     class Handler(BaseHTTPRequestHandler):
-        def log_message(self, format: str, *args: Any) -> None:  # noqa: A003
+        def log_message(self, format: str, *args: Any) -> None:
             return
 
         def _read_json(self) -> Any:
@@ -47,7 +47,7 @@ def _handler(state: _SVMState):
             if payload:
                 self.wfile.write(payload)
 
-        def do_GET(self) -> None:  # noqa: N802
+        def do_GET(self) -> None:
             parsed = urlparse(self.path)
             qs = parse_qs(parsed.query)
             with state.lock:
@@ -72,7 +72,7 @@ def _handler(state: _SVMState):
                 return
             self._send(404, {"message": "not found"})
 
-        def do_POST(self) -> None:  # noqa: N802
+        def do_POST(self) -> None:
             parsed = urlparse(self.path)
             qs = parse_qs(parsed.query)
             _ = self._read_json()

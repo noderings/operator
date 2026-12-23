@@ -2,7 +2,7 @@
 
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Any, Type
+from typing import TYPE_CHECKING, Any
 
 import kopf
 
@@ -19,7 +19,7 @@ from .constants import (
     VM_CREATE_MAX_RETRIES,
 )
 from .status import set_status
-from .template_compiler import TemplateCompiler, TemplateCompilationError
+from .template_compiler import TemplateCompilationError, TemplateCompiler
 from .utils import parse_memory_to_mb, read_configmap, read_secret
 
 if TYPE_CHECKING:
@@ -952,7 +952,7 @@ def get_operation_handler(
     Raises:
         kopf.PermanentError: If operation type is unknown
     """
-    handlers: dict[str, Type[OperationHandler]] = {
+    handlers: dict[str, type[OperationHandler]] = {
         OP_CREATED: CreateOperationHandler,
         OP_STARTED: StartOperationHandler,
         OP_STOPPED: StopOperationHandler,

@@ -2,7 +2,7 @@
 
 import base64
 import re
-from typing import TYPE_CHECKING, Any, Optional
+from typing import TYPE_CHECKING, Any
 
 import kopf
 from kubernetes import client as k8s_client
@@ -15,9 +15,9 @@ if TYPE_CHECKING:
 
 # Module-level cache for Kubernetes API client
 # This avoids creating new clients on every maintenance mode check
-_k8s_api_client: Optional[k8s_client.ApiClient] = None
-_k8s_custom_api: Optional[k8s_client.CustomObjectsApi] = None
-_k8s_core_api: Optional[k8s_client.CoreV1Api] = None
+_k8s_api_client: k8s_client.ApiClient | None = None
+_k8s_custom_api: k8s_client.CustomObjectsApi | None = None
+_k8s_core_api: k8s_client.CoreV1Api | None = None
 
 
 def _get_k8s_client() -> tuple[k8s_client.ApiClient, k8s_client.CustomObjectsApi]:

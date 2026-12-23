@@ -25,25 +25,65 @@ jinja2 = "^3.1.0"
 pyyaml = "^6.0.0"
 
 [tool.poetry.group.dev.dependencies]
-black = "^24.8.0"
-ruff = "^0.15.4"
+ruff = "0.17.6"
 mypy = "^1.11.0"
 pytest = "^8.2.0"
 types-requests = "^2.31.0.10"
+types-pyyaml = "^6.0.0"
 pre-commit = "^3.8.0"
 
 [tool.ruff]
 line-length = 100
+target-version = "py312"
 
-[tool.black]
-line-length = 100
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "SIM", "RUF"]
+ignore = ["E501", "RUF022", "UP007", "UP040"]
+# These characters are used on purpose in comments and docstrings (5 places).
+allowed-confusables = ["–", "×"]
+
+# Baseline of findings that existed when the rules were turned on (36). New files get the
+# full rule set. Fix a file's findings, then delete its line; never add a line.
+[tool.ruff.lint.per-file-ignores]
+# Kopf runs handlers in registration order, which is the import order here: do not sort.
+"src/proxmox_operator/handlers.py" = ["I001"]
+"src/pterodactyl_operator/handlers/__init__.py" = ["I001"]
+"src/solusvm_operator/handlers/__init__.py" = ["I001"]
+"src/virtfusion_operator/handlers/__init__.py" = ["I001"]
+"src/proxmox_operator/backup_reconcile.py" = ["SIM105"]
+"src/proxmox_operator/client.py" = ["SIM108", "SIM110", "SIM118"]
+"src/proxmox_operator/firewall_reconcile.py" = ["RUF059"]
+"src/proxmox_operator/operations.py" = ["RUF015"]
+"src/proxmox_operator/smtp_outbound.py" = ["SIM105"]
+"src/proxmox_operator/template_compiler.py" = ["SIM110"]
+"src/proxmox_operator/utils.py" = ["RUF015"]
+"src/pterodactyl_operator/handlers/server.py" = ["SIM105"]
+"src/solusvm_operator/handlers/vm.py" = ["SIM103"]
+"src/virtfusion_operator/handlers/vm.py" = ["SIM103"]
+"src/virtfusion_operator/smtp_outbound.py" = ["RUF005"]
+"tests/test_client_cloudinit_iso_cleanup.py" = ["RUF043", "SIM117"]
+"tests/test_client_iso.py" = ["B007"]
+"tests/test_find_vm_by_name.py" = ["RUF043"]
+"tests/test_node_resolve.py" = ["RUF043"]
+"tests/test_provisioning.py" = ["SIM117"]
+"tests/test_virtfusion_ipv4.py" = ["SIM117"]
+"tests/test_vnc_reconcile.py" = ["SIM117"]
+"tests/vf_fake_api.py" = ["SIM108"]
 
 [tool.mypy]
 python_version = "3.12"
 ignore_missing_imports = true
 strict = false
+# The strict flags that pass today. Next cheapest: disallow_untyped_defs (2 errors).
+check_untyped_defs = true
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_reexport = true
+strict_equality = true
+disallow_untyped_calls = true
 
 # Kopf decorator stubs expect full handler signatures; our handlers use a minimal subset.
+# Each list carries only the error codes its modules still need. Do not add modules or codes.
 [[tool.mypy.overrides]]
 module = [
   "proxmox_operator.handlers",
@@ -53,23 +93,28 @@ module = [
   "proxmox_operator.snapshot_reconcile",
   "proxmox_operator.firewall_reconcile",
   "proxmox_operator.backup_reconcile",
-  "solusvm_operator.handlers",
-  "solusvm_operator.handlers.control",
-  "solusvm_operator.handlers.node",
-  "solusvm_operator.handlers.vm",
   "solusvm_operator.handlers.vnc",
-  "virtfusion_operator.handlers",
-  "virtfusion_operator.handlers.control",
-  "virtfusion_operator.handlers.node",
   "virtfusion_operator.handlers.vm",
   "virtfusion_operator.handlers.vnc",
-  "pterodactyl_operator.handlers",
   "pterodactyl_operator.handlers.server",
   "pterodactyl_operator.handlers.action",
   "pterodactyl_operator.handlers.catalog",
   "noderings_hooks.watcher",
 ]
-disable_error_code = ["arg-type", "union-attr", "assignment"]
+disable_error_code = ["arg-type"]
+
+[[tool.mypy.overrides]]
+module = [
+  "solusvm_operator.handlers.control",
+  "solusvm_operator.handlers.node",
+  "virtfusion_operator.handlers.control",
+  "virtfusion_operator.handlers.node",
+]
+disable_error_code = ["arg-type", "union-attr"]
+
+[[tool.mypy.overrides]]
+module = ["solusvm_operator.handlers.vm"]
+disable_error_code = ["arg-type", "assignment"]
 
 [build-system]
 requires = ["poetry-core"]

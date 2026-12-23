@@ -21,6 +21,7 @@ import time
 from typing import Any
 from urllib.parse import parse_qs, urlparse
 
+from . import files
 from .client import PanelClient, PanelError, is_noderings_server
 from .console import (
     _send_frame,
@@ -41,9 +42,8 @@ from .constants import (
     CONSOLE_TRANSFER_OPS,
     CONSOLE_TRANSFER_TTL_SECONDS,
 )
-from .panel import panel_client as _client
 from .limits import MAX_FILE_BYTES, within_file_limit
-from . import files
+from .panel import panel_client as _client
 
 _GUID = "258EAFA5-E914-47DA-95CA-C5AB0DC85B11"
 _used: dict[str, float] = {}

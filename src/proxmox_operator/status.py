@@ -1,6 +1,6 @@
 """Status management utilities for the Proxmox operator."""
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 import kopf
 
@@ -8,9 +8,9 @@ import kopf
 def set_status(
     patch: kopf.Patch,
     phase: str,
-    message: Optional[str] = None,
-    observed_generation: Optional[int] = None,
-    vm_id: Optional[str] = None,
+    message: str | None = None,
+    observed_generation: int | None = None,
+    vm_id: str | None = None,
 ) -> None:
     """
     Update the status of a ProxmoxVM resource.
@@ -22,7 +22,7 @@ def set_status(
         observed_generation: Optional observed generation number
         vm_id: Optional allocated Proxmox VMID (status.vmId; Liqo mirrors status only)
     """
-    status: Dict[str, Any] = {
+    status: dict[str, Any] = {
         "phase": phase,
     }
     if message is not None:

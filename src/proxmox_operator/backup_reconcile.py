@@ -5,7 +5,7 @@ from __future__ import annotations
 import logging
 import os
 import time
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import kopf
@@ -14,12 +14,12 @@ from .client import ProxmoxClient
 from .config import load_settings_from_env
 from .constants import (
     BACKUP_VZDUMP_POST_DELAY_SECONDS,
-    BackupPhase,
     EXIT_STATUS_OK,
     RESTORE_STATE_COMPLETED,
     RESTORE_STATE_FAILED,
     RESTORE_STATE_RESTORING,
     VM_STATUS_RUNNING,
+    BackupPhase,
 )
 from .node_handler import resolve_proxmox_url
 from .types import VMBackupSpec
@@ -49,7 +49,7 @@ VZDUMP_POST_DELAY_SECONDS = _get_backup_vzdump_post_delay_seconds()
 
 
 def _utc_timestamp() -> str:
-    return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def _get_client(proxmox_url: str) -> ProxmoxClient:
@@ -261,12 +261,12 @@ def _reconcile_vmbackup_expiry(
     try:
         expires_at = datetime.fromisoformat(str(expires_at_str).replace("Z", "+00:00"))
         if expires_at.tzinfo is None:
-            expires_at = expires_at.replace(tzinfo=timezone.utc)
+            expires_at = expires_at.replace(tzinfo=UTC)
     except (ValueError, TypeError):
         logger.warning("%s invalid expiresAt name=%s expiresAt=%s", PREFIX, name, expires_at_str)
         return False
 
-    now_utc = datetime.now(timezone.utc)
+    now_utc = datetime.now(UTC)
     if now_utc < expires_at:
         logger.debug(
             "%s CR %s/%s: expiresAt not yet reached (expiresAt=%s now=%s)",

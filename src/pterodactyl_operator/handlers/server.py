@@ -8,10 +8,10 @@ from typing import Any
 
 import kopf
 
+from noderings_hooks.runner import dispatch_gameserver_hook
+
 from ..client import PanelClient, PanelError
 from ..config import load_credentials
-from ..eula import java_minecraft_server
-from ..panel import panel_client as _client
 from ..constants import (
     GROUP,
     OP_CREATED,
@@ -22,13 +22,17 @@ from ..constants import (
     VERSION,
 )
 from ..control import power, resources
-from ..files import empty_recycle_bin, wipe_server_files, write_file
 from ..errors import is_permanent
+from ..eula import java_minecraft_server
+from ..files import empty_recycle_bin, wipe_server_files, write_file
+from ..panel import panel_client as _client
 from ..reconcile import create_should_stop, power_signal
 from ..servers import (
     EggMatchError,
-    choose_egg,
+    InstallFailed,
     allocation_from_server,
+    choose_egg,
+    create_placement_block,
     create_server,
     delete_server,
     docker_image,
@@ -38,15 +42,12 @@ from ..servers import (
     list_eggs,
     merged_environment,
     newest_free_allocation,
-    create_placement_block,
     pinned_threads_for_node,
     update_server_startup,
     wait_until_installed,
-    InstallFailed,
     wait_until_reinstall_finished,
 )
 from ..status import set_status
-from noderings_hooks.runner import dispatch_gameserver_hook
 
 _POWER_OPS = frozenset({"started", "stopped", "restarted", "kill"})
 INSTALL_FAILED_MESSAGE = (

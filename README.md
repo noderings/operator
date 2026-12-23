@@ -132,11 +132,14 @@ make run
 # Export requirements.txt for Docker builds
 make poetry-export
 
-# Install pre-commit hooks (Ruff, mypy, etc.)
-make pre-commit-install
+# Run every check: Ruff, mypy, helm lint of all charts, tests
+make check
 
-# Run pre-commit checks manually
-make pre-commit-run
+# Apply Ruff fixes and formatting
+make fmt
+
+# Run the lint part before every push
+make hooks
 ```
 
 ## Build & deploy

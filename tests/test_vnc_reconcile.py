@@ -47,22 +47,24 @@ def test_reconcile_retries_transient_proxmox_error() -> None:
     client = MagicMock()
     client.get_vnc_ticket.side_effect = ProxmoxError("SSL connection timed out")
 
-    with patch.object(
-        vnc_reconcile,
-        "_get_proxmox_client_from_vm_ref",
-        return_value=(client, "pve1", "100", "https://pve.example:8006"),
+    with (
+        patch.object(
+            vnc_reconcile,
+            "_get_proxmox_client_from_vm_ref",
+            return_value=(client, "pve1", "100", "https://pve.example:8006"),
+        ),
+        pytest.raises(kopf.TemporaryError) as exc_info,
     ):
-        with pytest.raises(kopf.TemporaryError) as exc_info:
-            vnc_reconcile.reconcile_vnc_request(
-                spec={
-                    "proxmoxVMRef": {"name": "virtualmachine-1"},
-                    "ttl": VNC_REQUEST_TTL_DEFAULT,
-                },
-                meta={"namespace": "ns-1", "name": "vnc-1"},
-                status={},
-                patch=patch_obj,
-                logger=logger,
-            )
+        vnc_reconcile.reconcile_vnc_request(
+            spec={
+                "proxmoxVMRef": {"name": "virtualmachine-1"},
+                "ttl": VNC_REQUEST_TTL_DEFAULT,
+            },
+            meta={"namespace": "ns-1", "name": "vnc-1"},
+            status={},
+            patch=patch_obj,
+            logger=logger,
+        )
 
     assert exc_info.value.delay == PROXMOX_TRANSIENT_RETRY_DELAY_SECONDS
     patch_obj.status.update.assert_called_once()
@@ -136,21 +138,23 @@ def test_reconcile_rethrows_temporary_error_from_vm_lookup() -> None:
     patch_obj = MagicMock()
     logger = MagicMock()
 
-    with patch.object(
-        vnc_reconcile,
-        "_get_proxmox_client_from_vm_ref",
-        side_effect=kopf.TemporaryError("failed to fetch ProxmoxVM"),
+    with (
+        patch.object(
+            vnc_reconcile,
+            "_get_proxmox_client_from_vm_ref",
+            side_effect=kopf.TemporaryError("failed to fetch ProxmoxVM"),
+        ),
+        pytest.raises(kopf.TemporaryError, match="failed to fetch ProxmoxVM"),
     ):
-        with pytest.raises(kopf.TemporaryError, match="failed to fetch ProxmoxVM"):
-            vnc_reconcile.reconcile_vnc_request(
-                spec={
-                    "proxmoxVMRef": {"name": "virtualmachine-1"},
-                    "ttl": VNC_REQUEST_TTL_DEFAULT,
-                },
-                meta={"namespace": "ns-1", "name": "vnc-1"},
-                status={},
-                patch=patch_obj,
-                logger=logger,
-            )
+        vnc_reconcile.reconcile_vnc_request(
+            spec={
+                "proxmoxVMRef": {"name": "virtualmachine-1"},
+                "ttl": VNC_REQUEST_TTL_DEFAULT,
+            },
+            meta={"namespace": "ns-1", "name": "vnc-1"},
+            status={},
+            patch=patch_obj,
+            logger=logger,
+        )
 
     patch_obj.status.update.assert_not_called()

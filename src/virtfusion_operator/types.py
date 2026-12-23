@@ -2,9 +2,10 @@
 
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, Field
+
 from noderings_hooks.types import LastHookStatus, VMHooks
 
 from .constants import VNC_REQUEST_TTL_DEFAULT
@@ -44,7 +45,7 @@ OperationType = Literal[
 
 class Operation(BaseModel):
     type: OperationType = "created"
-    requestedAt: Optional[str] = None
+    requestedAt: str | None = None
 
 
 class VirtFusionNodeRef(BaseModel):

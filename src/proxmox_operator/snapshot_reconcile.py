@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import logging
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 import kopf
@@ -162,12 +162,12 @@ def _resolve_vm_connection(
 def _format_datetime_for_k8s(dt: datetime) -> str:
     """RFC3339-style UTC string for Kubernetes."""
     if dt.tzinfo is None:
-        dt = dt.replace(tzinfo=timezone.utc)
+        dt = dt.replace(tzinfo=UTC)
     iso = dt.isoformat()
     if iso.endswith("+00:00"):
         return iso.replace("+00:00", "Z")
     if not iso.endswith("Z"):
-        dt = dt.astimezone(timezone.utc)
+        dt = dt.astimezone(UTC)
         iso = dt.strftime("%Y-%m-%dT%H:%M:%S")
         if dt.microsecond:
             iso += f".{dt.microsecond:06d}"
@@ -312,7 +312,7 @@ def _process_restore_request(
         set_status(patch, phase=SnapshotPhase.ERROR, message="Restore request missing snapshotName")
         return
 
-    now_iso = _format_datetime_for_k8s(datetime.now(timezone.utc))
+    now_iso = _format_datetime_for_k8s(datetime.now(UTC))
     try:
         task_upid = client.restore_snapshot(node, vmid, snapshot_name)
     except Exception as e:
@@ -376,7 +376,7 @@ def _check_in_flight_restore_task(
     if not finished:
         return
 
-    now_iso = _format_datetime_for_k8s(datetime.now(timezone.utc))
+    now_iso = _format_datetime_for_k8s(datetime.now(UTC))
     req_at = (restore_status or {}).get("requestedAt") or now_iso
     started_at = (restore_status or {}).get("startedAt") or now_iso
 
@@ -447,7 +447,7 @@ def _process_delete_request(
 
     # Clear stale Error from earlier failed delete attempts (e.g. after idempotent delete in client).
     set_status(patch, phase=SnapshotPhase.ACTIVE, message="")
-    now_iso = _format_datetime_for_k8s(datetime.now(timezone.utc))
+    now_iso = _format_datetime_for_k8s(datetime.now(UTC))
     patch.status["lastDelete"] = {
         "snapshotName": snapshot_name,
         "deletedAt": now_iso,
@@ -552,7 +552,7 @@ def _sync_snapshots_to_status(
         snaptime = snap.get("snaptime")
         created_at: str | None = None
         if snaptime:
-            created_at = _format_datetime_for_k8s(datetime.fromtimestamp(snaptime, tz=timezone.utc))
+            created_at = _format_datetime_for_k8s(datetime.fromtimestamp(snaptime, tz=UTC))
         # Consistent key order; omit createdAt when None so we don't send createdAt: null
         # (avoids "Patching failed with inconsistencies" when server stores without the key).
         item: dict[str, Any] = {"name": name, "status": "active"}

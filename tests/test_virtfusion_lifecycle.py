@@ -20,6 +20,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
 from vf_fake_api import FakeVirtFusionServer
+
+from proxmox_operator.types import GROUP as PVE_GROUP
 from virtfusion_operator.client import VirtFusionClient
 from virtfusion_operator.constants import GROUP as VF_GROUP
 from virtfusion_operator.handlers.control import _reconcile_control
@@ -29,7 +31,6 @@ from virtfusion_operator.handlers.vnc import on_vnc_request
 from virtfusion_operator.queue import _queue_fail_message, is_noop_power_failure
 from virtfusion_operator.servers import build_server, create_server, ipv4_addresses_from_server
 from virtfusion_operator.types import VirtFusionVMSpec
-from proxmox_operator.types import GROUP as PVE_GROUP
 
 VM_UUID = "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee"
 VM_CR = f"virtfusionvm-{VM_UUID}"

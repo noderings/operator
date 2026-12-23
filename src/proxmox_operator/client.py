@@ -23,19 +23,18 @@ from .constants import (
     MAX_VMID_SEARCH_ITERATIONS,
     PROXMOX_VM_ABSENT_ERROR_MARKERS,
     TASK_STATUS_CHECK_INTERVAL,
-    cloudinit_iso_filename,
+    VM_STATUS_RUNNING,
+    VM_STATUS_STOPPED,
+    VM_STATUS_UNKNOWN,
     VM_STOP_INITIAL_BACKOFF,
     VM_STOP_MAX_BACKOFF,
     VM_STOP_MAX_RETRIES,
     VM_STOP_SKIPLOCK_THRESHOLD,
     VM_STOP_VERIFICATION_DELAY,
-    VM_STATUS_RUNNING,
-    VM_STATUS_STOPPED,
-    VM_STATUS_UNKNOWN,
+    cloudinit_iso_filename,
 )
 from .iso_generator import generate_cidata_iso
 from .types import StaticIPConfig
-
 
 logger = logging.getLogger(__name__)
 

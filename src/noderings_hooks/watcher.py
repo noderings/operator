@@ -98,5 +98,5 @@ def on_hook_job_event(
             reason=f"LifecycleHook{state}",
             message=message,
         )
-    except Exception as exc:  # noqa: BLE001 — event posting must not fail the watch
+    except Exception as exc:
         logger.warning("failed to emit hook event for %s/%s: %s", vm_ns, vm_name, exc)

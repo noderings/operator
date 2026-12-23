@@ -2,17 +2,18 @@
 
 from __future__ import annotations
 
-from typing import Literal, Optional
+from typing import Literal
 
 from pydantic import BaseModel, Field, model_validator
+
 from noderings_hooks.types import LastHookStatus, VMHooks
 
 from .constants import (
-    BackupPhase,
-    SnapshotPhase,
     VNC_REQUEST_TTL_DEFAULT,
     VNC_REQUEST_TTL_MAX,
     VNC_REQUEST_TTL_MIN,
+    BackupPhase,
+    SnapshotPhase,
 )
 
 BackupPhaseLiteral = Literal["Pending", "Running", "Succeeded", "Failed", "Deleted"]
@@ -309,7 +310,7 @@ class VMBackupVMRef(BaseModel):
     name: str = Field(
         ..., min_length=1, description="ProxmoxVM CR name (vmid is read from that CR)"
     )
-    namespace: Optional[str] = None
+    namespace: str | None = None
 
 
 class VMBackupStorage(BaseModel):
@@ -319,26 +320,26 @@ class VMBackupStorage(BaseModel):
 
 
 class VMBackupRestoreRequest(BaseModel):
-    backupName: Optional[str] = None
-    backupVolid: Optional[str] = None
+    backupName: str | None = None
+    backupVolid: str | None = None
     stopVm: bool = True
     startAfterRestore: bool = False
 
 
 class VMBackupRestoreStatus(BaseModel):
     state: Literal["none", "requested", "restoring", "completed", "failed"] = "none"
-    requestedBackupVolid: Optional[str] = None
-    requestedAt: Optional[str] = None
-    startedAt: Optional[str] = None
-    completedAt: Optional[str] = None
-    taskUpid: Optional[str] = None
-    error: Optional[str] = None
+    requestedBackupVolid: str | None = None
+    requestedAt: str | None = None
+    startedAt: str | None = None
+    completedAt: str | None = None
+    taskUpid: str | None = None
+    error: str | None = None
 
 
 class VMBackupLastRestore(BaseModel):
-    backupName: Optional[str] = None
-    restoredAt: Optional[str] = None
-    restoredBy: Optional[str] = None
+    backupName: str | None = None
+    restoredAt: str | None = None
+    restoredBy: str | None = None
 
 
 class VMBackupSpec(BaseModel):
@@ -347,25 +348,25 @@ class VMBackupSpec(BaseModel):
     backupName: str
     scheduledAt: str  # ISO8601
     storage: VMBackupStorage
-    expiresAt: Optional[str] = (
+    expiresAt: str | None = (
         None  # ISO8601; when set and now >= expiresAt, operator deletes backup from Proxmox
     )
-    restoreRequest: Optional[VMBackupRestoreRequest] = None
+    restoreRequest: VMBackupRestoreRequest | None = None
 
 
 class VMBackupStatus(BaseModel):
-    phase: Optional[BackupPhaseLiteral] = BackupPhase.PENDING
-    message: Optional[str] = None
-    taskUpid: Optional[str] = None
-    volid: Optional[str] = None
-    sizeBytes: Optional[int] = None
-    startedAt: Optional[str] = None
-    completedAt: Optional[str] = None
-    error: Optional[str] = None
-    restoreStatus: Optional[VMBackupRestoreStatus] = Field(
+    phase: BackupPhaseLiteral | None = BackupPhase.PENDING
+    message: str | None = None
+    taskUpid: str | None = None
+    volid: str | None = None
+    sizeBytes: int | None = None
+    startedAt: str | None = None
+    completedAt: str | None = None
+    error: str | None = None
+    restoreStatus: VMBackupRestoreStatus | None = Field(
         default_factory=lambda: VMBackupRestoreStatus(),
     )
-    lastRestore: Optional[VMBackupLastRestore] = None
+    lastRestore: VMBackupLastRestore | None = None
 
 
 # VMSnapshot types
@@ -397,20 +398,20 @@ class SnapshotDetail(BaseModel):
     """Details of a snapshot in Proxmox."""
 
     name: str  # Snapshot name in Proxmox
-    createdAt: Optional[str] = None  # ISO 8601 timestamp
-    status: Optional[Literal["active", "deleted", "expired"]] = "active"
+    createdAt: str | None = None  # ISO 8601 timestamp
+    status: Literal["active", "deleted", "expired"] | None = "active"
 
 
 class VMSnapshotRestoreStatus(BaseModel):
     """Status of restore operation."""
 
     state: Literal["none", "requested", "restoring", "completed", "failed"] = "none"
-    requestedSnapshotName: Optional[str] = None
-    requestedAt: Optional[str] = None  # ISO 8601 timestamp
-    startedAt: Optional[str] = None  # ISO 8601 timestamp
-    completedAt: Optional[str] = None  # ISO 8601 timestamp
-    taskUpid: Optional[str] = None  # Proxmox task UPID for restore operation
-    error: Optional[str] = None
+    requestedSnapshotName: str | None = None
+    requestedAt: str | None = None  # ISO 8601 timestamp
+    startedAt: str | None = None  # ISO 8601 timestamp
+    completedAt: str | None = None  # ISO 8601 timestamp
+    taskUpid: str | None = None  # Proxmox task UPID for restore operation
+    error: str | None = None
 
 
 class LastRestore(BaseModel):
@@ -418,7 +419,7 @@ class LastRestore(BaseModel):
 
     snapshotName: str
     restoredAt: str  # ISO 8601 timestamp
-    restoredBy: Optional[str] = None  # User ID who initiated the restore
+    restoredBy: str | None = None  # User ID who initiated the restore
 
 
 class LastDelete(BaseModel):
@@ -430,23 +431,23 @@ class LastDelete(BaseModel):
 
 class VMSnapshotSpec(BaseModel):
     vmRef: VMSnapshotVMRef
-    description: Optional[str] = None
-    createRequest: Optional[VMSnapshotCreateRequest] = None
-    restoreRequest: Optional[VMSnapshotRestoreRequest] = None
-    deleteRequest: Optional[VMSnapshotDeleteRequest] = None
+    description: str | None = None
+    createRequest: VMSnapshotCreateRequest | None = None
+    restoreRequest: VMSnapshotRestoreRequest | None = None
+    deleteRequest: VMSnapshotDeleteRequest | None = None
 
 
 class VMSnapshotStatus(BaseModel):
-    phase: Optional[SnapshotPhaseLiteral] = SnapshotPhase.PENDING
-    snapshotCount: Optional[int] = 0
-    taskUpid: Optional[str] = None  # Proxmox task UPID for snapshot creation
-    snapshots: Optional[list[SnapshotDetail]] = Field(default_factory=list)
-    restoreStatus: Optional[VMSnapshotRestoreStatus] = Field(
+    phase: SnapshotPhaseLiteral | None = SnapshotPhase.PENDING
+    snapshotCount: int | None = 0
+    taskUpid: str | None = None  # Proxmox task UPID for snapshot creation
+    snapshots: list[SnapshotDetail] | None = Field(default_factory=list)
+    restoreStatus: VMSnapshotRestoreStatus | None = Field(
         default_factory=lambda: VMSnapshotRestoreStatus(),
         description="Current restore operation status",
     )
-    lastRestore: Optional[LastRestore] = None
-    lastDelete: Optional[LastDelete] = None
+    lastRestore: LastRestore | None = None
+    lastDelete: LastDelete | None = None
 
 
 # VNCRequest CRD identity

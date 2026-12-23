@@ -10,6 +10,8 @@ from typing import Any
 import kopf
 import kubernetes
 
+from noderings_hooks.runner import dispatch_hook
+
 from ..client import VirtFusionClient
 from ..config import VirtFusionCredentials, load_credentials
 from ..constants import (
@@ -36,6 +38,7 @@ from ..constants import (
 from ..errors import TransientError, VirtFusionHTTPError
 from ..queue import is_noop_power_failure, poll_queue
 from ..servers import (
+    add_ipv4_from_pool,
     build_server,
     build_server_with_userdata,
     change_package,
@@ -44,21 +47,19 @@ from ..servers import (
     modify_resources,
     network_status_from_server,
     power_action,
-    wait_for_assigned_ipv4,
     reset_password,
     server_is_built,
     suspend_server,
-    unsuspend_server,
-    add_ipv4_from_pool,
     sync_remove_ipv4,
+    unsuspend_server,
+    wait_for_assigned_ipv4,
 )
-from ..sshkeys import ensure_ssh_keys
 from ..smtp_outbound import reconcile_vm_smtp_outbound_block
+from ..sshkeys import ensure_ssh_keys
 from ..status import set_status
 from ..types import CONTROL_PLURAL, NODE_PLURAL, VM_KIND, VM_PLURAL, VirtFusionVMSpec
 from ..user_api import VirtFusionUserClient
 from ..user_tokens import ensure_user_api_token
-from noderings_hooks.runner import dispatch_hook
 
 logger = logging.getLogger(__name__)
 
